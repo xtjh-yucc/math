@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國中教育會考模擬測驗 數學科</title>
+<!-- MathJax 引入 (用於渲染 LaTeX 數學公式) -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    startup: {
+      typeset: false
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  body {
+    background-color: #e3f2fd; 
+    margin: 0;
+    padding: 30px 10px;
+    display: flex;
+    justify-content: center;
+  }
+  .paper {
+    background-color: #fff;
+    width: 100%;
+    max-width: 900px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 40px 50px;
+    box-sizing: border-box;
+    font-family: 'Times New Roman', 'PMingLiU', '新細明體', serif;
+    color: #000;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+    position: relative;
+  }
+  .header h1 {
+    font-size: 28px;
+    margin: 0 0 10px 0;
+    letter-spacing: 2px;
+  }
+  .header h2 {
+    font-size: 22px;
+    margin: 0;
+    font-weight: normal;
+  }
+  .score-box {
+    position: absolute;
+    top: 0;
+    right: 0;
+    border: 2px solid #000;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    flex-direction: column;
+  }
+  .score-title {
+    border-bottom: 1px solid #000;
+    font-size: 14px;
+    padding: 4px;
+  }
+  .question-block {
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #ccc;
+  }
+  .question-text {
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 15px;
+  }
+  .quiz-image {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 15px 0;
+    border: 1px solid #eee;
+  }
+  .options-container {
+    margin-left: 20px;
+  }
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 12px 15px;
+    margin: 8px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 17px;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #e9ecef;
+  }
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+  .option-btn.correct {
+    background: #d4edda !important;
+    border-color: #28a745 !important;
+    color: #155724;
+    font-weight: bold;
+  }
+  .option-btn.wrong {
+    background: #f8d7da !important;
+    border-color: #dc3545 !important;
+    color: #721c24;
+    text-decoration: line-through;
+  }
+  
+  /* --- 新增：選擇題選項內的網格圖形 (專為第8題設計) --- */
+  .grid-opt {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 24px);
+    grid-template-rows: repeat(3, 24px);
+    gap: 0;
+    border: 1px solid #333;
+    vertical-align: middle;
+    margin-left: 10px;
+    background-color: #fff;
+  }
+  .grid-opt div {
+    border: 1px solid #333;
+    box-sizing: border-box;
+  }
+  .grid-opt .fill {
+    background-color: #aaa; /* 灰色積木 */
+  }
+  /* 計算題輸入區 */
+  .calculation-area textarea {
+    width: 100%;
+    height: 140px;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 16px;
+    resize: vertical;
+    margin-bottom: 10px;
+    background-color: #fafafa;
+  }
+  .toggle-btn {
+    margin-top: 15px;
+    padding: 8px 20px;
+    background: #444;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .toggle-btn:hover {
+    background: #222;
+  }
+  .solution {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: #fff8f8;
+    border-left: 5px solid #d32f2f;
+    border-radius: 0 8px 8px 0;
+    font-family: 'KaiTi', 'BiauKai', '標楷體', serif;
+    color: #d32f2f;
+    font-size: 19px;
+    line-height: 1.8;
+  }
+  .solution strong {
+    color: #b71c1c;
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+  <div class="header">
+    <h1>九年級第一次國中教育會考模擬測驗</h1>
+    <h2>數 學 科 試 題 本 (第1～2冊)</h2>
+    <div class="score-box">
+      <div class="score-title">得分</div>
+      <div class="score-content"></div>
+    </div>
+  </div>
+  <div id="quiz-container"></div>
+</div>
+<script>
+  const quizData = [
+    {
+      id: 1, type: "choice",
+      question: "求 $3^2 + 2^4$ 的值為何？",
+      options: ["14", "17", "22", "25"],
+      correctAnswer: 3,
+      explanation: "$3^2 + 2^4 = 9 + 16 = 25$"
+    },
+    {
+      id: 2, type: "choice",
+      question: "算式 $22 - 2 \\times |-5 + 3|$ 之值為何？",
+      options: ["18", "26", "40", "160"],
+      correctAnswer: 0,
+      explanation: "$22 - 2 \\times |-5 + 3| \\\\ = 22 - 2 \\times |-2| \\\\ = 22 - 2 \\times 2 \\\\ = 22 - 4 = 18$"
+    },
+    {
+      id: 3, type: "choice",
+      question: "判斷算式 $(-\\frac{1}{3} - \\frac{1}{5} + \\frac{1}{7}) \\times (-42)$ 之值會在下列哪兩個整數之間？",
+      options: ["-1，0", "5，6", "11，12", "16，17"],
+      correctAnswer: 3,
+      explanation: "$(-\\frac{1}{3} - \\frac{1}{5} + \\frac{1}{7}) \\times (-42) \\\\ = 14 + \\frac{42}{5} - 6 = 8 + \\frac{42}{5} = 16\\frac{2}{5}$ <br> 故介於 16 與 17 之間。"
+    },
+    {
+      id: 4, type: "choice",
+      question: "已知 $x=2$，$y=-3$ 是二元一次方程式 $ax - 3y = 0$ 的一組解，其中 $a$ 為一數，則點 $(a, 3-a)$ 在坐標平面的哪一個象限內？",
+      options: ["第一象限", "第二象限", "第三象限", "第四象限"],
+      correctAnswer: 1,
+      explanation: "將 $x=2, y=-3$ 代入 $ax - 3y = 0$ 得：<br> $2a - 3(-3) = 0 \\Rightarrow 2a + 9 = 0 \\Rightarrow a = -\\frac{9}{2}$。<br> 縱坐標為 $3 - a = 3 - (-\\frac{9}{2}) = \\frac{15}{2}$。<br> 點 $(a, 3-a) = (-\\frac{9}{2}, \\frac{15}{2})$ 位於第二象限。"
+    },
+    {
+      id: 5, type: "choice",
+      question: "下列選項中所表示的數，哪一個是 $60$ 和 $126$ 的公倍數？",
+      options: ["$2^3 \\times 3^3$", "$2 \\times 3^2 \\times 5^2 \\times 7$", "$2 \\times 3 \\times 5^2 \\times 7^2$", "$2^2 \\times 3^2 \\times 5 \\times 7^2$"],
+      correctAnswer: 3,
+      explanation: "$60 = 2^2 \\times 3 \\times 5$，$126 = 2 \\times 3^2 \\times 7$。<br> $60$ 與 $126$ 的最小公倍數為 $2^2 \\times 3^2 \\times 5 \\times 7$。<br> 僅選項 (D) 是最小公倍數的倍數。"
+    },
+    {
+      id: 6, type: "choice",
+      question: "下列哪一個數與 $1001$ 互質？",
+      options: ["$2 \\times 11$", "$3 \\times 13$", "$5 \\times 17$", "$7 \\times 19$"],
+      correctAnswer: 2,
+      explanation: "將 1001 質因數分解：$1001 = 7 \\times 11 \\times 13$。<br> (C) $5 \\times 17$ 的質因數 $5$ 和 $17$ 都不在其中，因此沒有大於 1 的公因數，兩數互質。"
+    },
+    {
+      id: 7, type: "choice",
+      question: "有一張 $3 \\times 3$ 的方格紙，其中每個方格皆是邊長為 $1$ 的正方形，以粗線在方格紙上畫出了一個線對稱圖形，如圖(一)，並在圖中四條線段上標示出 ①②③④。判斷擦去下列哪個選項中的兩條線段後，剩下的圖形<u>不是</u>線對稱圖形？<br><img src='q7_image.png' alt='[請插入 圖(一)]' class='quiz-image'>",
+      options: ["①和②", "①和③", "①和④", "③和④"],
+      correctAnswer: 0,
+      explanation: "擦去 ①和② 後，該圖形無法找到對稱軸。其餘選項擦去後，仍可找到鉛直或水平的對稱軸。"
+    },
+    {
+      id: 8, type: "choice",
+      question: "圖(二)的立體圖形是由 $12$ 個相同大小的正方體積木堆疊而成。已知下列選項中的圖形有一個是此立體圖形的上視圖，則此圖形為何？<br><img src='q8_image.png' alt='[請插入 圖(二) 右側 3D 圖形]' class='quiz-image' style='max-width: 200px;'>",
+      // 將選項改為 CSS 網格，取代原本的純文字佔位符
+      options: [
+        "<div class='grid-opt'><div class='fill'></div><div class='fill'></div><div class='fill'></div><div></div><div class='fill'></div><div></div><div></div><div class='fill'></div><div class='fill'></div></div>",
+        "<div class='grid-opt'><div class='fill'></div><div></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div></div><div></div></div>",
+        "<div class='grid-opt'><div class='fill'></div><div class='fill'></div><div class='fill'></div><div></div><div class='fill'></div><div class='fill'></div><div></div><div class='fill'></div><div class='fill'></div></div>",
+        "<div class='grid-opt'><div class='fill'></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div class='fill'></div><div></div><div></div></div>"
+      ],
+      correctAnswer: 3,
+      explanation: "由立體圖形可觀察到，前方可見的直行共有 4 行，對應的高度分別為：<br>前左：1、後左：2、中：3、右：2。<br>可見積木總數 = 1 + 2 + 3 + 2 = 8 個。<br>題目說明共有 12 個積木，故有 12 - 8 = 4 個積木被隱藏遮蔽。<br>在等角透視圖中，能完全遮蔽積木的位置僅在較高積木的「正後方」。<br>觀察選項，(D) 選項的上視圖前排僅最左側有 1 個積木，與我們的觀察（前排中、右皆空）相符。<br>若上視圖為 (D)，則後排有 3 個直行，皆被前方的中排（高度2, 3, 2）遮蔽。<br>這 3 個隱藏的直行只要包含 4 個積木（例如高度分別為 1, 2, 1），即可完美符合總數 12 個的條件。<br>因此，(D) 是唯一合理且符合積木總數的上視圖。"
+    },
+    {
+      id: 9, type: "choice",
+      question: "若二元一次聯立方程式 $\\begin{cases} 9x+79y=-1 \\\\ 12x+79y=8 \\end{cases}$ 的解為 $\\begin{cases} x=a \\\\ y=b \\end{cases}$，則 $6a-79b$ 之值為何？",
+      options: ["$-25$", "$-10$", "$31$", "$46$"],
+      correctAnswer: 3,
+      explanation: "兩式相減得 $3x = 9 \\Rightarrow x = 3$。<br> 代入 $9x + 79y = -1$ 得 $27 + 79y = -1 \\Rightarrow 79y = -28$。<br> 所求 $6a - 79b = 6(3) - (-28) = 18 + 28 = 46$。"
+    },
+    {
+      id: 10, type: "choice",
+      question: "坐標平面上有 $A$、$B$ 兩點，$A$ 點在 $(3,4)$ 的位置，如圖(三)。若將 $A$ 點上下移動，移動過程中與 $B$ 點最短的距離是 $2$ 單位長；若將 $A$ 點左右移動，移動過程中與 $B$ 點最短的距離是 $4$ 單位長。判斷 $B$ 可能在下列哪一個位置？<br><img src='q10_image.png' alt='[請插入 圖(三)]' class='quiz-image'>",
+      options: ["$(1,4)$", "$(3,6)$", "$(5,0)$", "$(7,2)$"],
+      correctAnswer: 2,
+      explanation: "$A(3,4)$ 上下移動時 x 坐標固定為 $3$；與 $B$ 最短距離 $2$，故 $B$ 的 x 坐標為 $3 \\pm 2 = 1$ 或 $5$。<br> 左右移動時 y 坐標固定為 $4$；與 $B$ 最短距離 $4$，故 $B$ 的 y 坐標為 $4 \\pm 4 = 0$ 或 $8$。<br> $B$ 點可能為 $(1,0)$、$(1,8)$、$(5,0)$ 或 $(5,8)$，故選 (C)。"
+    },
+    {
+      id: 11, type: "choice",
+      question: "曉文最近在讀一本小說，她今天之前已經讀了整本小說頁數的五分之一，今天又讀了 $30$ 頁後，她說：「這樣就剛好讀完整本小說頁數的四分之一」。請問這本小說曉文還有多少頁沒有讀完？",
+      options: ["$300$", "$360$", "$450$", "$520$"],
+      correctAnswer: 2,
+      explanation: "設整本小說共有 $x$ 頁。<br> 依題意可列式：$\\frac{1}{4}x - \\frac{1}{5}x = 30 \\Rightarrow \\frac{1}{20}x = 30 \\Rightarrow x = 600$。<br> 剩下沒有讀完的頁數為 $600 \\times (1 - \\frac{1}{4}) = 600 \\times \\frac{3}{4} = 450$ (頁)。"
+    },
+    {
+      id: 12, type: "choice",
+      question: "坐標平面上有兩直線 $L$、$M$，其方程式分別為 $y=kx-6$、$y=kx-k$。已知直線 $L$ 通過點 $(2,4)$，則直線 $M$ 與 x 軸的交點為何？",
+      options: ["$(\\frac{6}{5}, 0)$", "$(1,0)$", "$(-1,0)$", "$(0,-5)$"],
+      correctAnswer: 1,
+      explanation: "將點 $(2,4)$ 代入直線 $L: y=kx-6$ <br> $\\Rightarrow 4 = 2k-6 \\Rightarrow k=5$。<br> 因此直線 $M$ 方程式為 $y=5x-5$。<br> 求與 x 軸交點，令 $y=0$ 得 $5x-5=0 \\Rightarrow x=1$，交點為 $(1,0)$。"
+    },
+    {
+      id: 13, type: "choice",
+      question: "某籃球夏令營學員人數眾多，主辦單位將學員分成甲、乙兩個梯次，圖(四)、圖(五)分別為甲、乙兩梯次學員參加投籃測驗的投進球數長條圖。若甲、乙兩梯次學員的投進球數的平均數分別為 $a$、$b$；中位數分別為 $c$、$d$，則下列關於 $a$、$b$、$c$、$d$ 的大小關係，何者正確？<br><img src='q13_image.png' alt='[請插入 圖四/五]' class='quiz-image'>",
+      options: ["$a < b$，$c < d$", "$a < b$，$c > d$", "$a > b$，$c < d$", "$a > b$，$c > d$"],
+      correctAnswer: 0,
+      explanation: "甲梯次共 $15+20+15+15=65$ 人，乙梯次共 $10+20+20+15=65$ 人。<br> (1) 甲有 15 人投 6 球，乙有 10 人投 6 球；甲有 15 人投 8 球，乙有 20 人投 8 球。乙梯次高分群較多，故平均數 $a < b$。<br> (2) 兩組皆為 65 人，中位數落在第 33 人。甲累積：$15+20=35$，中位數 $c=7$；乙累積：$10+20=30$ (未達33)，$30+20=50$，中位數 $d=8$。得 $c < d$。"
+    },
+    {
+      id: 14, type: "choice",
+      question: "阿木喜歡到住家附近的火鍋店和牛排館用餐，也常到健身房運動，其相關位置如下敘述：<br> ①從家出發向東 $1$ 公里，再向南 $0.5$ 公里可到達火鍋店<br> ②從家出發向北 $1$ 公里，再向西 $0.5$ 公里可到達牛排館<br> ③健身房在牛排館北方 $0.5$ 公里<br> 某日，阿木在火鍋店用完餐後欲前往健身房，請問下列哪一種走法可抵達健身房？",
+      options: ["向西 $1.5$ 公里，再向北 $2$ 公里", "向西 $2$ 公里，再向北 $1.5$ 公里", "向西 $1.5$ 公里，再向北 $1.5$ 公里", "向西 $2$ 公里，再向北 $2$ 公里"],
+      correctAnswer: 0,
+      explanation: "設家位置為 $(0,0)$，向東為 x 正向，向北為 y 正向。<br> 火鍋店在 $(1, -0.5)$；牛排館在 $(-0.5, 1)$。<br> 健身房在牛排館向北 $0.5$，為 $(-0.5, 1.5)$。<br> 從火鍋店 $(1, -0.5)$ 到健身房 $(-0.5, 1.5)$：<br> 水平距離：$-0.5 - 1 = -1.5$ (向西 $1.5$ 公里)<br> 鉛直距離：$1.5 - (-0.5) = 2$ (向北 $2$ 公里)"
+    },
+    {
+      id: 15, type: "choice",
+      question: "父子兩人一起去糖果賣場購買過年要用的糖果，已知兒子 1 把可抓到 4 至 7 顆糖果，爸爸 1 把可抓到 10 至 15 顆糖果。若兒子已經抓了 3 把，則爸爸至少要抓幾把，才能確保父子兩人抓到的糖果總數超過 50 顆？",
+      options: ["$5$", "$4$", "$3$", "$2$"],
+      correctAnswer: 1,
+      explanation: "兒子抓 3 把，數量可能為 $12$ 至 $21$ 顆。<br> 若要「確保」總數超過 50 顆，必須考慮兒子抓最少的情況，也就是只有 12 顆。<br> 此時爸爸至少需抓 $50 - 12 + 1 = 39$ 顆糖果。<br> 爸爸 1 把最多 15 顆，若抓 3 把最多 $45$ 顆，但若是運氣不好每把只抓 10 顆則只有 30 顆，無法確保超過 39 顆。<br> 爸爸抓 4 把最少能抓 $4 \\times 10 = 40$ 顆，必定能超過 39 顆。"
+    },
+    {
+      id: 16, type: "choice",
+      question: "甲、乙兩袋內各裝有一些糖果，一開始甲、乙兩袋內的糖果數量比為 $3 : 2$，文文自甲袋內抓了 7 顆糖果放入乙袋後，則甲、乙兩袋內的糖果數量比變為 $4 : 5$。請問此時乙袋內的糖果數比甲袋內的糖果數多幾顆？",
+      options: ["$1$", "$3$", "$5$", "$7$"],
+      correctAnswer: 2,
+      explanation: "設甲、乙原有 $3x$、$2x$ 顆。<br> 依題意：$(3x - 7) : (2x + 7) = 4 : 5$<br> 內外項乘積：$4(2x + 7) = 5(3x - 7) \\Rightarrow 8x + 28 = 15x - 35$<br> 解得 $7x = 63 \\Rightarrow x = 9$。<br> 後來甲有 $3(9) - 7 = 20$，乙有 $2(9) + 7 = 25$。<br> 相差 $25 - 20 = 5$ 顆。"
+    },
+    {
+      id: 17, type: "choice",
+      question: "已知甲數的科學記號表示為 $8.45 \\times 10^a$，其中 $a$ 為負整數。若甲數的小數點後面第 18 位的數字比小數點後面第 $b$ 位的數字少 3，則 $a - b$ 之值為何？",
+      options: ["$-36$", "$-32$", "$-28$", "$-24$"],
+      correctAnswer: 1,
+      explanation: "甲數 $= 8.45 \\times 10^a$，非零數字為 $8, 4, 5$。<br> $5$ 比 $8$ 少 3，故第 18 位數字是 5。<br> 從 8 到 5 橫跨了兩位 (8, 4, 5)，所以 8 是小數點後第 16 位數字。<br> 甲數可表示為 $8 \\times 10^{-16} + \\dots = 8.45 \\times 10^{-16}$，故 $a = -16$。<br> 數字 $8$ 在第 $b$ 位，所以 $b = 16$。<br> 所求 $a - b = -16 - 16 = -32$。"
+    },
+    {
+      id: 18, type: "choice",
+      question: "若 $2^7 + 2^8 + 2^9 + 2^{10} = a \\times 2^6$，則下列何者<u>不是</u> $a$ 的因數？",
+      options: ["$6$", "$10$", "$12$", "$15$"],
+      correctAnswer: 2,
+      explanation: "原式提出公因數 $2^6$：<br> $2^6 \\times (2^1 + 2^2 + 2^3 + 2^4) = 2^6 \\times (2 + 4 + 8 + 16) = 30 \\times 2^6$<br> 所以 $a = 30 = 2 \\times 3 \\times 5$。<br> 選項中 $12 = 2^2 \\times 3$，含有因數 $2^2$，但 30 只有一個 2，故 12 不是 30 的因數。"
+    },
+    {
+      id: 19, type: "choice",
+      question: "如圖(六)，數線上由左至右依序有 $A(a)$、$B(b)$、$C(c)$、$D(d)$ 四點。已知 $|a-b|=1$，$|b-d|=12$，$|c-d|=4$ 且 $b+d=0$，則 $|a+c|$ 之值為何？<br><img src='q19_image.png' alt='[請插入 圖(六)]' class='quiz-image'>",
+      options: ["$5$", "$7$", "$9$", "$12$"],
+      correctAnswer: 0,
+      explanation: "由圖知 $a < b < c < d$。<br> $|b-d| = d - b = 12$，且 $b + d = 0$。<br> 兩式相加得 $2d = 12 \\Rightarrow d = 6$，$b = -6$。<br> $|a-b| = b - a = 1 \\Rightarrow a = -6 - 1 = -7$。<br> $|c-d| = d - c = 4 \\Rightarrow c = 6 - 4 = 2$。<br> 所求 $|a+c| = |-7 + 2| = |-5| = 5$。"
+    },
+    {
+      id: 20, type: "choice",
+      question: "小雯手上有 9 張數字牌，分別是數字 1、2、3 各 3 張，小雯將數字朝下洗勻後，阿洋先抽出了 5 張，兩人對話如下：<br> 阿洋：「我這 5 個數字的眾數是 1 和 3，中位數是 2」<br> 小雯：「你再抽 1 張」<br> 阿洋：「我這 6 個數字的中位數是 1.5」<br> 判斷小雯最後手上 3 張牌的數字和是多少？",
+      options: ["$5$", "$6$", "$7$", "$8$"],
+      correctAnswer: 2,
+      explanation: "阿洋前 5 張牌的眾數是 1 和 3，中位數 2，推測這 5 張由小到大為 $1, 1, 2, 3, 3$。<br> 阿洋抽第 6 張牌後，中位數變成 1.5。表示排序後中間兩張必須是 $1$ 和 $2$，因此這六張牌必定是 $1, 1, 1, 2, 3, 3$，第 6 張是 $1$。<br> 小雯剩下 3 張牌為原來的 9 張扣除 $1, 1, 1, 2, 3, 3$，剩下 $2, 2, 3$。<br> 數字和為 $2 + 2 + 3 = 7$。"
+    },
+    {
+      id: 21, type: "choice",
+      question: "已知 $2026 + a^2$ 是 $5$ 的倍數，其中 $a$ 是一個二位正整數，則滿足這樣條件的 $a$ 共有幾個？",
+      options: ["$9$", "$18$", "$27$", "$36$"],
+      correctAnswer: 3,
+      explanation: "$2026$ 的個位數為 $6$，除以 5 餘 1。<br> 要讓 $2026 + a^2$ 是 5 的倍數，$a^2$ 的個位數必須是 $4$ 或 $9$。<br> 這代表 $a$ 的個位數必須是 $2, 3, 7, 8$ 才能滿足。<br> 二位正整數 ($10\\sim 99$) 共有 90 個數，每 10 個連續數字就有 4 個滿足條件。<br> 故共有 $90 \\div 10 \\times 4 = 36$ 個。"
+    },
+    {
+      id: 22, type: "choice",
+      question: "阿南與幾位朋友去真美味小吃店用餐，圖(七)為此店家的菜單。已知他們每個人都各點了一份套餐，最後總共有 $a$ 碗滷肉飯、$b$ 盤小菜、$c$ 碗貢丸湯，則他們共點了幾份 B 套餐？<br><img src='q22_image.png' alt='[請插入 圖(七)]' class='quiz-image'>",
+      options: ["$a - b$", "$a - c$", "$a + b - c$", "$b + c - a$"],
+      correctAnswer: 0,
+      explanation: "設點了 A 套餐 $x$ 份、B 套餐 $y$ 份、C 套餐 $z$ 份。<br> 滷肉飯 (每份皆有)：$x + y + z = a$<br> 小菜 (A,C有)：$x + z = b$<br> 貢丸湯 (B,C有)：$y + z = c$<br> 欲求 B 套餐份量 $y$。<br> 第一式減去第二式：$(x+y+z) - (x+z) = a - b \\Rightarrow y = a - b$。"
+    },
+    {
+      id: 23, type: "choice",
+      question: "如圖(八)，小晴以小杯子分裝蜂蜜倒入玻璃罐中，每次小杯子裝的蜂蜜重量都相等，分裝過程均無溢出，並記錄倒入的杯數以及蜂蜜與玻璃罐的總重。已知倒入的杯數與倒入蜂蜜的總重量成正比關係，且下列有一個是小晴的正確紀錄表，判斷是哪一個選項？<br><img src='q23_image.png' alt='[請插入 圖(八)]' class='quiz-image'>",
+      options: ["(A) 表A", "(B) 表B", "(C) 表C", "(D) 表D"],
+      correctAnswer: 2,
+      explanation: "設空罐重 $k$ 克，每杯蜂蜜重 $m$ 克，杯數 $x$，總重量 $y = k + mx$。<br> 測試 (C) 選項：2 杯總重 210，5 杯總重 330。<br> 兩者相差 3 杯，重量差 $330 - 210 = 120$ 克 $\\Rightarrow$ 每杯 $m = 40$ 克。<br> 空罐重 $k = 210 - 2(40) = 130$ 克。<br> 若倒 7 杯，總重應為 $130 + 7(40) = 410$ 克。數據完全吻合，故選 (C)。"
+    },
+    {
+      id: 24, type: "choice",
+      question: "某日，小南在香醇咖啡店點了一杯卡布奇諾跟一片當日蛋糕，若小南的消費因使用了一張優惠券而省下 50 元，則小南選擇的當日蛋糕每片單價多少元？<br><img src='q24_image.png' alt='[請插入 圖九/十]' class='quiz-image'>",
+      options: ["$110$", "$100$", "$90$", "$80$"],
+      correctAnswer: 0,
+      explanation: "優惠券分析：<br> 1. 兩杯相同第二杯半價 (小南只買一杯，不適用)<br> 2. 滿 279 折 70 元 (不合題意，他省下的是 50 元)<br> 3. 八折優惠券<br> 故小南使用的是八折優惠。<br> 設原價總和為 $X$，省下 $50$ 元代表 $X \\times (1 - 0.8) = 50 \\Rightarrow 0.2X = 50 \\Rightarrow X = 250$。<br> 卡布奇諾一杯 140 元，蛋糕單價 $= 250 - 140 = 110$ 元。"
+    },
+    {
+      id: 25, type: "choice",
+      question: "依依想在香醇咖啡店買 2 杯相同的咖啡，三種優惠券均可使用，為了確定要使用哪一張優惠券，她先計算了一下，發現若使用「五折優惠券」，所需的金額最少；若使用「八折優惠券」，所需的金額最多。請判斷依依想買的是什麼咖啡？",
+      options: ["卡布奇諾", "馥列白", "焦糖瑪奇朵", "濃萃義式厚拿鐵"],
+      correctAnswer: 1,
+      explanation: "設一杯咖啡原價為 $y$ 元。買 2 杯所需金額：<br> ①五折優惠：$y + 0.5y = 1.5y$<br> ②現金折價：$2y - 70$ (需 $>279$)<br> ③八折優惠：$2y \\times 0.8 = 1.6y$<br> 依題意：金額 ① < ② < ③<br> $1.5y < 2y - 70 \\Rightarrow 0.5y > 70 \\Rightarrow y > 140$<br> $2y - 70 < 1.6y \\Rightarrow 0.4y < 70 \\Rightarrow y < 175$<br> 咖啡單價 $140 < y < 175$。符合此範圍的只有「馥列白」(155元)。"
+    },
+    {
+      id: 26, type: "calculation",
+      question: "<strong>【第二部分：非選擇題】</strong><br><br>表(一)為衛福部建議各類成人的每日蛋白質攝取量計算公式。以 60 公斤 80 歲長青族為例，一天需要的蛋白質至少為 $60 \\times 1.2 = 72$ 公克。<br><img src='table1_image.png' alt='[請插入 表(一)]' class='quiz-image'><br>請根據上述資訊回答下列問題，完整寫出你的解題過程並詳細解釋：<br><br>(1) 大坤是 30 歲的健身族，他的體重為 80 公斤，根據表(一)，計算大坤每日的蛋白質需求量範圍為何？<br>(2) 小妮是 20 歲的減脂族，體重為 50 公斤，正在進行減脂計畫，圖(十一)為其早餐品項。若小妮早餐固定吃一顆水煮蛋，再加上貝果與鮮奶，且總熱量 340 大卡、蛋白質 22 公克，則她攝食貝果與鮮奶各多少公克？<br><img src='fig11_image.png' alt='[請插入 圖(十一)]' class='quiz-image'>",
+      correctAnswer: null,
+      explanation: "(1) 大坤為 30 歲的健身族，依照表(一)公式，需求量範圍為：<br> 最少：$80 \\times 1.5 = 120$<br> 最多：$80 \\times 2.0 = 160$<br> <strong>答：120 ~ 160 公克。</strong><br><br>(2) 設貝果攝食 $100x$ 公克，鮮奶攝食 $100y$ 公克。<br> 依據題意與圖(十一)之營養標示列出聯立方程式：<br> $\\begin{cases} 70 + 150x + 40y = 340 \\\\ 6.5 + 8x + 2.5y = 22 \\end{cases}$<br> 整理可得：<br> $\\begin{cases} 150x + 40y = 270 \\Rightarrow 15x + 4y = 27 \\\\ 8x + 2.5y = 15.5 \\Rightarrow 16x + 5y = 31 \\end{cases}$<br> 兩式可進一步擴分化為：<br> $\\begin{cases} 75x + 20y = 135 \\\\ 64x + 20y = 124 \\end{cases}$<br> 兩式相減得 $11x = 11 \\Rightarrow x=1$。<br> 代入求得 $y=3$。<br> 所以貝果重量 $= 100 \\times 1 = 100$ 公克，鮮奶重量 $= 100 \\times 3 = 300$ 公克。<br> <strong>答：貝果 100 公克，鮮奶 300 公克。</strong>"
+    },
+    {
+      id: 27, type: "calculation",
+      question: "依據「道路交通標誌標線號誌設置規則」，於交岔路口設置「枕木紋行人穿越道線」(一般稱為「斑馬線」)，其枕木線型為平行行車方向之枕木紋白色實線，每個枕木紋長度以 200 至 800 公分為原則，寬度為 40 公分，相鄰兩枕木紋間隔為 40 至 80 公分，同一組標線之間隔長度需一致，以利行人穿越，如圖(十二)。每一組「枕木紋行人穿越道總長度」是指第一個枕木紋與最後一個枕木紋的兩側邊緣距離。<br><img src='q27_image.png' alt='[請插入 圖(十二)]' class='quiz-image'><br>請根據上述資訊回答下列問題，完整寫出你的解題過程並詳細解釋：<br><br>(1) 某路口依上述規則設置一組「枕木紋行人穿越道線」，已知一共有 $x$ 個枕木紋，相鄰兩枕木間隔為 50 公分，則此組「枕木紋行人穿越道總長度」為多少公分？(以 $x$ 表示)<br>(2) 某一路口原來設置有 11 個枕木紋，且相鄰兩枕木間隔為 50 公分，為了避免雨天時機車騎士於枕木線打滑，市公所要加大該路口之枕木間隔，以減少枕木紋個數。若在「枕木紋行人穿越道總長度」不變且必須符合上述設置規定，則此路段至少需要設置幾個枕木紋？",
+      correctAnswer: null,
+      explanation: "(1) 依題意，每個枕木寬度為 40 公分，共有 $x$ 個枕木，總寬度為 $40x$ 公分。<br> $x$ 個枕木之間共有 $(x-1)$ 個間隔，每個間隔為 50 公分，總間隔長度為 $50(x-1)$ 公分。<br> 故總長度為 $40x + 50(x-1) = 90x - 50$ (公分)。<br> <strong>答：$90x - 50$ 公分。</strong><br><br>(2) 原路口設置有 11 個枕木紋，代入第(1)題公式可得總長度為：<br> $90(11) - 50 = 940$ (公分)。<br> 設改變後設置 $y$ 個枕木紋，則共有 $(y-1)$ 個間隔。<br> 依規定相鄰枕木間隔最大為 80 公分，故可列出不等式：<br> $\\frac{940 - 40y}{y - 1} \\le 80$<br> 整理可得：<br> $940 - 40y \\le 80(y - 1)$<br> $940 - 40y \\le 80y - 80$<br> $1020 \\le 120y$<br> $y \\ge \\frac{1020}{120} = 8.5$<br> 因為 $y$ 必須為正整數，故 $y$ 最小為 9。<br> <strong>答：至少需要設置 9 個枕木紋。</strong>"
+    }
+  ];
+  function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    
+    quizData.forEach((q, index) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question-block';
+      
+      let html = `<div class="question-text"><strong>${index + 1}. </strong>${q.question}</div>`;
+      
+      if (q.type === 'choice') {
+        html += `<div class="options-container" id="options-${index}">`;
+        q.options.forEach((opt, optIndex) => {
+          const optionLetter = String.fromCharCode(65 + optIndex);
+          // 特別處理第8題的網格，將文字與 HTML 分別排列
+          html += `<button class="option-btn" onclick="checkAnswer(${index}, ${optIndex}, this)">
+                     <span style="vertical-align: middle;">( ${optionLetter} ) </span>
+                     ${opt}
+                   </button>`;
+        });
+        html += `</div>`;
+      } else if (q.type === 'calculation') {
+        html += `<div class="calculation-area">
+                   <textarea placeholder="請在此輸入您的計算過程或想法... (作答區)"></textarea>
+                 </div>`;
+      }
+      
+      const answerStr = q.type === 'choice' ? `正確答案：( ${String.fromCharCode(65 + q.correctAnswer)} )<br><br>` : "";
+      
+      html += `
+        <button class="toggle-btn" onclick="toggleSolution(${index})">顯示解析與答案</button>
+        <div class="solution" id="solution-${index}">
+          <strong>【老師詳解】</strong><br>
+          ${answerStr}${q.explanation}
+        </div>
+      `;
+      
+      qDiv.innerHTML = html;
+      container.appendChild(qDiv);
+    });
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      MathJax.typesetPromise().catch((err) => console.log('MathJax error: ', err));
+    }
+  }
+  function checkAnswer(qIndex, optIndex, btn) {
+    const q = quizData[qIndex];
+    if (q.type !== 'choice') return;
+    
+    const optionsContainer = document.getElementById(`options-${qIndex}`);
+    const buttons = optionsContainer.getElementsByClassName('option-btn');
+    
+    for (let b of buttons) {
+      b.disabled = true;
+    }
+    
+    if (optIndex === q.correctAnswer) {
+      btn.classList.add('correct');
+    } else {
+      btn.classList.add('wrong');
+      buttons[q.correctAnswer].classList.add('correct');
+    }
+  }
+  function toggleSolution(qIndex) {
+    const sol = document.getElementById(`solution-${qIndex}`);
+    const btn = sol.previousElementSibling;
+    
+    if (sol.style.display === 'none' || sol.style.display === '') {
+      sol.style.display = 'block';
+      btn.textContent = '隱藏解析與答案';
+    } else {
+      sol.style.display = 'none';
+      btn.textContent = '顯示解析與答案';
+    }
+  }
+  window.onload = () => {
+    renderQuiz();
+  };
+</script>
+</body>
+</html>
