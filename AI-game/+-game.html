@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>加減法萌寵冒險樂園 - 幼兒與小學低年級數學闖關</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      background: #FFF7ED;
+    }
+
+    .font-comic {
+      font-family: 'Mochiy Pop One', 'Fredoka', 'Noto Sans TC', cursive, sans-serif;
+    }
+
+    /* 糖果立體按鈕手感 */
+    .candy-btn {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18), 0 12px 20px rgba(0, 0, 0, 0.12);
+    }
+    .candy-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 11px 0 rgba(0, 0, 0, 0.18), 0 15px 25px rgba(0, 0, 0, 0.15);
+    }
+    .candy-btn:active {
+      transform: translateY(6px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 晃動與彈跳動畫 */
+    @keyframes bounceCute {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .anim-bounce {
+      animation: bounceCute 2s infinite ease-in-out;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .anim-wiggle {
+      animation: wiggle 1.2s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .anim-shake {
+      animation: shakeWrong 0.4s ease-in-out;
+    }
+
+    /* 正確答案提示與高亮光暈效果 */
+    .answer-feedback-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .pulse-correct-glow {
+      animation: pulseGlow 0.8s infinite alternate ease-in-out;
+    }
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 0 2px #10B981, 0 0 10px rgba(16, 185, 129, 0.5); }
+      to { box-shadow: 0 0 0 5px #F59E0B, 0 0 20px rgba(245, 158, 11, 0.8); }
+    }
+
+    /* 3D 翻牌專用 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* 卡通泡泡背景動態 */
+    .floating-bubble {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+      animation: floatUp 8s infinite linear;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+      50% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-200 via-amber-100 to-rose-100 text-slate-800 flex flex-col justify-between items-center relative overflow-x-hidden">
+
+  <!-- 全螢幕過關煙火畫布 -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- 頂部可愛導覽列 -->
+  <header class="w-full max-w-4xl px-4 py-3 flex items-center justify-between z-20">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="GameApp.navigateHome()">
+      <div class="w-12 h-12 rounded-3xl bg-amber-400 border-4 border-white flex items-center justify-center text-2xl shadow-lg anim-wiggle">
+        ➕➖
+      </div>
+      <div>
+        <h1 class="font-comic text-xl sm:text-2xl font-black text-rose-600 drop-shadow-sm tracking-wide">
+          萌寵加減樂園
+        </h1>
+        <p class="text-xs font-bold text-amber-800">幼兒園 • 小學低年級數學冒險</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- 數字小精靈速查手冊按鈕 -->
+      <button onclick="GameApp.toggleCheatModal(true)" class="bg-white/90 hover:bg-white text-rose-500 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm shadow-md border-2 border-rose-300 flex items-center gap-1.5 candy-btn">
+        <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+        <span>數學法寶</span>
+      </button>
+
+      <!-- 音效開關按鈕 -->
+      <button id="soundToggleBtn" onclick="SoundEngine.toggle()" class="bg-white/90 hover:bg-white w-10 h-10 rounded-2xl flex items-center justify-center border-2 border-amber-300 shadow-md candy-btn text-amber-600">
+        <i class="fa-solid fa-volume-high text-lg"></i>
+      </button>
+    </div>
+  </header>
+
+  <main id="appContainer" class="w-full max-w-4xl flex-1 px-4 py-2 flex flex-col justify-center items-center relative z-10">
+
+    <!-- ==================== 1. 主畫面：5大類別選擇 (Cartoon Cards) ==================== -->
+    <section id="view-home" class="w-full flex flex-col items-center py-2">
+      <div class="text-center mb-5 anim-bounce">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border-2 border-rose-300 shadow-sm text-xs sm:text-sm font-black text-rose-600 mb-2">
+          <span>🌈 5 大童趣冒險</span>
+          <span>•</span>
+          <span>每類 6 大漸進關卡</span>
+          <span>•</span>
+          <span>每關 10 題不重複</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-comic font-black text-amber-900 tracking-wider">
+          請選擇你想挑戰的遊戲！
+        </h2>
+        <p class="text-sm font-bold text-amber-700 mt-1">
+          通關將綻放彩色大煙火，快和萌寵夥伴一起闖關吧！✨
+        </p>
+      </div>
+
+      <!-- 5 種卡哇伊模式卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+        <!-- 模式 1: 森林小兔採果趣 -->
+        <div onclick="GameApp.openLevelSelect('orchard')" class="candy-btn bg-gradient-to-br from-emerald-400 to-teal-500 p-5 rounded-3xl cursor-pointer border-4 border-white flex flex-col justify-between h-44 relative overflow-hidden text-white group">
+          <div class="absolute -right-3 -bottom-3 text-7xl opacity-20 group-hover:scale-125 transition-transform duration-300">🍎</div>
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-white/30 flex items-center justify-center text-2xl mb-2 backdrop-blur">🐰</div>
+            <h3 class="text-xl font-comic font-black drop-shadow">森林小兔採果趣</h3>
+            <p class="text-xs text-emerald-100 font-bold mt-1">幫兔子採摘正確的美味蘋果，10 題連擊大豐收！</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-black bg-black/15 px-3 py-1.5 rounded-xl">
+            <span id="orchardProgressText">已解鎖：第 1 / 6 關</span>
+            <span class="bg-amber-300 text-emerald-950 px-2 py-0.5 rounded-lg">進入選關 &rarr;</span>
+          </div>
+        </div>
+
+        <!-- 模式 2: 雲朵氣球飄飄 -->
+        <div onclick="GameApp.openLevelSelect('balloon')" class="candy-btn bg-gradient-to-br from-sky-400 to-blue-500 p-5 rounded-3xl cursor-pointer border-4 border-white flex flex-col justify-between h-44 relative overflow-hidden text-white group">
+          <div class="absolute -right-3 -bottom-3 text-7xl opacity-20 group-hover:scale-125 transition-transform duration-300">🎈</div>
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-white/30 flex items-center justify-center text-2xl mb-2 backdrop-blur">🐻</div>
+            <h3 class="text-xl font-comic font-black drop-shadow">夢幻氣球爆爆樂</h3>
+            <p class="text-xs text-sky-100 font-bold mt-1">彩色氣球飄上天空！動手點破寫著正確數字的氣球！</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-black bg-black/15 px-3 py-1.5 rounded-xl">
+            <span id="balloonProgressText">已解鎖：第 1 / 6 關</span>
+            <span class="bg-amber-300 text-blue-950 px-2 py-0.5 rounded-lg">進入選關 &rarr;</span>
+          </div>
+        </div>
+
+        <!-- 模式 3: 動物夥伴翻牌 -->
+        <div onclick="GameApp.openLevelSelect('memory')" class="candy-btn bg-gradient-to-br from-purple-400 to-indigo-500 p-5 rounded-3xl cursor-pointer border-4 border-white flex flex-col justify-between h-44 relative overflow-hidden text-white group">
+          <div class="absolute -right-3 -bottom-3 text-7xl opacity-20 group-hover:scale-125 transition-transform duration-300">🃏</div>
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-white/30 flex items-center justify-center text-2xl mb-2 backdrop-blur">🐱</div>
+            <h3 class="text-xl font-comic font-black drop-shadow">動物夥伴翻牌卡</h3>
+            <p class="text-xs text-purple-100 font-bold mt-1">「算式」配對「答案」！分兩回合配對共 10 題！</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-black bg-black/15 px-3 py-1.5 rounded-xl">
+            <span id="memoryProgressText">已解鎖：第 1 / 6 關</span>
+            <span class="bg-amber-300 text-purple-950 px-2 py-0.5 rounded-lg">進入選關 &rarr;</span>
+          </div>
+        </div>
+
+        <!-- 模式 4: 神奇糖果神射手 -->
+        <div onclick="GameApp.openLevelSelect('missing')" class="candy-btn bg-gradient-to-br from-rose-400 to-pink-500 p-5 rounded-3xl cursor-pointer border-4 border-white flex flex-col justify-between h-44 relative overflow-hidden text-white group">
+          <div class="absolute -right-3 -bottom-3 text-7xl opacity-20 group-hover:scale-125 transition-transform duration-300">🍭</div>
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-white/30 flex items-center justify-center text-2xl mb-2 backdrop-blur">🎯</div>
+            <h3 class="text-xl font-comic font-black drop-shadow">糖果填空神射手</h3>
+            <p class="text-xs text-pink-100 font-bold mt-1">找出算式中藏起來的糖果數字！逆向動腦好聰明！</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-black bg-black/15 px-3 py-1.5 rounded-xl">
+            <span id="missingProgressText">已解鎖：第 1 / 6 關</span>
+            <span class="bg-amber-300 text-pink-950 px-2 py-0.5 rounded-lg">進入選關 &rarr;</span>
+          </div>
+        </div>
+
+        <!-- 模式 5: 小恐龍餵食大冒險 -->
+        <div onclick="GameApp.openLevelSelect('dino')" class="candy-btn bg-gradient-to-br from-amber-400 to-orange-500 p-5 rounded-3xl cursor-pointer border-4 border-white flex flex-col justify-between h-44 relative overflow-hidden text-white group sm:col-span-2 lg:col-span-2">
+          <div class="absolute -right-3 -bottom-3 text-7xl opacity-20 group-hover:scale-125 transition-transform duration-300">🦖</div>
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-white/30 flex items-center justify-center text-2xl mb-2 backdrop-blur">🍖</div>
+            <h3 class="text-xl font-comic font-black drop-shadow">餵飽貪吃小恐龍</h3>
+            <p class="text-xs text-amber-100 font-bold mt-1">答對 10 道美味算式餵飽恐龍寶寶，讓牠高興得跳舞過關！</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-black bg-black/15 px-3 py-1.5 rounded-xl">
+            <span id="dinoProgressText">已解鎖：第 1 / 6 關</span>
+            <span class="bg-white text-orange-800 px-3 py-0.5 rounded-lg">出發大冒險 &rarr;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 關卡選擇畫面 (6 個關卡) ==================== -->
+    <section id="view-levels" class="w-full hidden flex-col items-center max-w-2xl py-2">
+      <div class="w-full flex items-center justify-between mb-3">
+        <button onclick="GameApp.navigateHome()" class="px-4 py-2 rounded-2xl bg-white text-amber-900 text-xs sm:text-sm font-black border-2 border-amber-300 shadow-sm flex items-center gap-1.5 candy-btn">
+          <i class="fa-solid fa-arrow-left"></i> 回遊戲選單
+        </button>
+        <h2 id="levelSelectTitle" class="text-xl sm:text-2xl font-comic font-black text-amber-900 drop-shadow-sm">
+          選擇挑戰關卡
+        </h2>
+        <div class="w-16"></div>
+      </div>
+
+      <div class="w-full bg-white/85 rounded-3xl p-3 border-3 border-amber-300 shadow-md mb-3 text-center">
+        <p class="text-xs sm:text-sm font-bold text-amber-900">
+          🌟 每一關皆為 <span class="text-rose-500 font-black">10 道完全不重複</span> 的精彩題目！過關後有大煙火與錯題複習喔！
+        </p>
+      </div>
+
+      <!-- 6 個關卡卡片清單 -->
+      <div id="levelsListContainer" class="w-full flex flex-col gap-2.5">
+        <!-- 由 JS 動態渲染 6 個關卡 -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. 模式 1: 森林小兔採果趣 ==================== -->
+    <section id="view-orchard" class="w-full hidden flex-col items-center max-w-xl">
+      <!-- 頂部進度 HUD -->
+      <div class="w-full flex items-center justify-between bg-white/90 rounded-2xl p-3 px-5 mb-3 border-2 border-emerald-300 shadow-md">
+        <div class="flex items-center gap-2">
+          <span id="orchardLevelTag" class="text-xs bg-emerald-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+          <span id="orchardProgress" class="text-base font-black text-emerald-800">第 1 / 10 題</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <span class="text-xs font-bold text-emerald-600 block">小兔籃子</span>
+            <span id="orchardScore" class="text-xl font-black text-rose-500">🍎 × 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 題目大卡片 -->
+      <div class="w-full bg-gradient-to-b from-white to-emerald-50 border-4 border-emerald-400 rounded-3xl p-6 sm:p-8 mb-4 text-center shadow-xl relative">
+        <div class="flex items-center justify-center gap-3 mb-2">
+          <span class="text-4xl anim-bounce">🐰</span>
+          <span id="orchardScopeDesc" class="text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full border border-emerald-300">一位數加法</span>
+        </div>
+        <div id="orchardEquation" class="text-5xl sm:text-6xl font-comic font-black text-emerald-800 tracking-wider py-4">
+          3 + 4 = ?
+        </div>
+        <div id="orchardFeedback" class="min-h-[32px] flex items-center justify-center font-comic font-black text-sm sm:text-base">
+          <p class="text-xs text-emerald-600 font-bold">點擊下方寫有正確數字的蘋果籃！</p>
+        </div>
+      </div>
+
+      <!-- 4 個選項按鈕 -->
+      <div id="orchardOptions" class="grid grid-cols-2 gap-3.5 w-full"></div>
+    </section>
+
+    <!-- ==================== 4. 模式 2: 夢幻氣球爆爆樂 ==================== -->
+    <section id="view-balloon" class="w-full hidden flex-col items-center">
+      <div class="w-full flex items-center justify-between bg-white/90 rounded-2xl p-3 px-5 mb-3 border-2 border-sky-300 shadow-md max-w-2xl">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="balloonLevelTag" class="text-xs bg-sky-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+            <span id="balloonProgress" class="text-xs text-sky-800 font-black">進度: 1 / 10 題</span>
+          </div>
+          <span id="balloonTarget" class="text-2xl sm:text-3xl font-comic font-black text-blue-600">6 + 7 = ?</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <div>
+            <span class="text-xs font-bold text-sky-600">得分:</span>
+            <span id="balloonScore" class="text-xl font-black text-amber-500 ml-1">0</span>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-sky-600">愛心:</span>
+            <span id="balloonHearts" class="text-rose-500 text-lg ml-1">❤️❤️❤️</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 氣球升空天空舞台 -->
+      <div id="balloonSky" class="w-full max-w-2xl h-[400px] bg-gradient-to-b from-sky-200 via-sky-100 to-amber-50 rounded-3xl border-4 border-sky-300 relative overflow-hidden shadow-xl">
+        <!-- 頂部浮動答案反饋條 -->
+        <div id="balloonToast" class="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-2xl font-comic font-black text-xs sm:text-sm hidden shadow-lg border-2 answer-feedback-pop whitespace-nowrap"></div>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-black text-sky-700/70 pointer-events-none bg-white/60 px-3 py-1 rounded-full">
+          🎈 彩色氣球飄升中，點擊正確的數字！(10 題)
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 模式 3: 動物夥伴翻牌卡 ==================== -->
+    <section id="view-memory" class="w-full hidden flex-col items-center max-w-2xl">
+      <div class="w-full flex items-center justify-between bg-white/90 rounded-2xl p-3 px-5 mb-2 border-2 border-purple-300 shadow-md">
+        <div>
+          <span id="memoryLevelTag" class="text-xs bg-purple-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+          <span id="memoryRoundText" class="text-base font-black text-purple-900 block">第 1 階段 (前 5 題)</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-purple-600">配對進度:</span>
+          <span id="memoryMatched" class="text-xl font-black text-amber-500 ml-1">0 / 10</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-purple-600">翻牌步數:</span>
+          <span id="memoryFlips" class="text-xl font-black text-purple-700 ml-1">0</span>
+        </div>
+      </div>
+
+      <!-- 翻牌即時提示列 -->
+      <div id="memoryFeedback" class="w-full text-center min-h-[28px] mb-1 font-comic font-black text-xs sm:text-sm text-purple-700 flex items-center justify-center">
+        <span>請翻開兩張卡片，將「算式」和「答案」配對起來！🐱</span>
+      </div>
+
+      <!-- 翻牌網格 (10張卡片，2階段共10題) -->
+      <div id="memoryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full p-2"></div>
+    </section>
+
+    <!-- ==================== 6. 模式 4: 糖果填空神射手 ==================== -->
+    <section id="view-missing" class="w-full hidden flex-col items-center max-w-xl">
+      <div class="w-full flex items-center justify-between bg-white/90 rounded-2xl p-3 px-5 mb-3 border-2 border-pink-300 shadow-md">
+        <div>
+          <span id="missingLevelTag" class="text-xs bg-pink-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+          <span id="missingProgress" class="text-base font-black text-pink-900 block">第 1 / 10 題</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-pink-600">棒棒糖得分:</span>
+          <span id="missingScore" class="text-2xl font-black text-pink-600">🍭 0</span>
+        </div>
+      </div>
+
+      <div class="w-full bg-gradient-to-b from-white to-pink-50 border-4 border-pink-400 rounded-3xl p-6 sm:p-8 mb-4 text-center shadow-xl relative">
+        <span id="missingScopeDesc" class="text-xs font-black bg-pink-100 text-pink-800 px-3 py-1 rounded-full border border-pink-300">
+          神奇填空！找出躲起來的數字
+        </span>
+        <div id="missingFormula" class="text-4xl sm:text-5xl font-comic font-black text-pink-700 tracking-wide py-5 flex items-center justify-center gap-3">
+          <!-- JS 動態生成 -->
+        </div>
+        <div id="missingFeedback" class="min-h-[32px] flex items-center justify-center font-comic font-black text-sm sm:text-base">
+          <p class="text-xs text-pink-500 font-bold">點擊下方棒棒糖，補上正確的數字！</p>
+        </div>
+      </div>
+
+      <div id="missingOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full"></div>
+    </section>
+
+    <!-- ==================== 7. 模式 5: 餵飽貪吃小恐龍 ==================== -->
+    <section id="view-dino" class="w-full hidden flex-col items-center max-w-2xl">
+      <!-- 恐龍飽食度 (HP) -->
+      <div class="w-full bg-white/90 rounded-3xl p-3.5 mb-3 border-2 border-amber-400 shadow-md">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span id="dinoLevelTag" class="text-xs bg-orange-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+            <span class="font-black text-base text-amber-900">恐龍寶寶嘟嘟 🦕</span>
+          </div>
+          <span id="dinoHungerText" class="text-sm font-black text-orange-600">飽食度: 0 / 10 餐</span>
+        </div>
+        <div class="w-full bg-amber-100 h-4 rounded-full overflow-hidden border-2 border-amber-300">
+          <div id="dinoHpBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full w-0 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- 恐龍與動畫舞台 -->
+      <div class="w-full bg-gradient-to-b from-amber-100 via-white to-amber-50 rounded-3xl p-5 border-4 border-amber-300 flex items-center justify-around relative mb-3 min-h-[190px] shadow-lg">
+        <div class="flex flex-col items-center">
+          <div id="dinoPlayer" class="text-5xl sm:text-6xl anim-wiggle">🧑‍🍳</div>
+          <span class="text-xs font-black text-amber-800 mt-1">小主廚</span>
+          <div id="dinoHearts" class="text-rose-500 text-xs mt-0.5">❤️❤️❤️</div>
+        </div>
+
+        <div id="dinoFx" class="text-2xl font-comic font-black text-orange-500 opacity-0 transition-opacity pointer-events-none text-center">
+          🍗 好吃！
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div id="dinoAvatar" class="text-6xl sm:text-7xl anim-bounce transition-transform duration-300">🦖</div>
+          <span id="dinoMood" class="text-xs font-black text-orange-700 mt-1">好想吃點心...</span>
+        </div>
+      </div>
+
+      <!-- 恐龍題目與點心按鈕 -->
+      <div class="w-full bg-white/95 border-3 border-orange-400 rounded-3xl p-4 text-center shadow-md">
+        <div class="text-xs font-black text-amber-700 mb-1">
+          請給恐龍正確的算式點心：
+        </div>
+        <div id="dinoQuestion" class="text-4xl sm:text-5xl font-comic font-black text-orange-600 my-1">
+          4 + 3 = ?
+        </div>
+        <div id="dinoFeedback" class="min-h-[30px] flex items-center justify-center font-comic font-black text-sm">
+          <span class="text-xs text-amber-800">選對正確美味點心餵飽小恐龍！</span>
+        </div>
+        <div id="dinoOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 模式 3: 動物夥伴翻牌卡 ==================== -->
+    <section id="view-memory" class="w-full hidden flex-col items-center max-w-2xl">
+      <div class="w-full flex items-center justify-between bg-white/90 rounded-2xl p-3 px-5 mb-3 border-2 border-purple-300 shadow-md">
+        <div>
+          <span id="memoryLevelTag" class="text-xs bg-purple-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+          <span id="memoryRoundText" class="text-base font-black text-purple-900 block">第 1 階段 (前 5 題)</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-purple-600">配對進度:</span>
+          <span id="memoryMatched" class="text-xl font-black text-amber-500 ml-1">0 / 10</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-purple-600">翻牌步數:</span>
+          <span id="memoryFlips" class="text-xl font-black text-purple-700 ml-1">0</span>
+        </div>
+      </div>
+
+      <!-- 翻牌網格 (10張卡片，2階段共10題) -->
+      <div id="memoryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full p-2"></div>
+    </section>
+
+    <!-- ==================== 6. 模式 4: 糖果填空神射手 ==================== -->
+    <section id="view-missing" class="w-full hidden flex-col items-center max-w-xl">
+      <div class="w-full flex items-center justify-between bg-white/90 rounded-2xl p-3 px-5 mb-3 border-2 border-pink-300 shadow-md">
+        <div>
+          <span id="missingLevelTag" class="text-xs bg-pink-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+          <span id="missingProgress" class="text-base font-black text-pink-900 block">第 1 / 10 題</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-pink-600">棒棒糖得分:</span>
+          <span id="missingScore" class="text-2xl font-black text-pink-600">🍭 0</span>
+        </div>
+      </div>
+
+      <div class="w-full bg-gradient-to-b from-white to-pink-50 border-4 border-pink-400 rounded-3xl p-6 sm:p-8 mb-4 text-center shadow-xl relative">
+        <span id="missingScopeDesc" class="text-xs font-black bg-pink-100 text-pink-800 px-3 py-1 rounded-full border border-pink-300">
+          神奇填空！找出躲起來的數字
+        </span>
+        <div id="missingFormula" class="text-4xl sm:text-5xl font-comic font-black text-pink-700 tracking-wide py-6 flex items-center justify-center gap-3">
+          <!-- JS 動態生成 -->
+        </div>
+        <p class="text-xs text-pink-500 font-bold">點擊下方棒棒糖，補上正確的數字！</p>
+      </div>
+
+      <div id="missingOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full"></div>
+    </section>
+
+    <!-- ==================== 7. 模式 5: 餵飽貪吃小恐龍 ==================== -->
+    <section id="view-dino" class="w-full hidden flex-col items-center max-w-2xl">
+      <!-- 恐龍飽食度 (HP) -->
+      <div class="w-full bg-white/90 rounded-3xl p-3.5 mb-3 border-2 border-amber-400 shadow-md">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span id="dinoLevelTag" class="text-xs bg-orange-500 text-white px-2.5 py-1 rounded-xl font-black">第 1 關</span>
+            <span class="font-black text-base text-amber-900">恐龍寶寶嘟嘟 🦕</span>
+          </div>
+          <span id="dinoHungerText" class="text-sm font-black text-orange-600">飽食度: 0 / 10 餐</span>
+        </div>
+        <div class="w-full bg-amber-100 h-4 rounded-full overflow-hidden border-2 border-amber-300">
+          <div id="dinoHpBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full w-0 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- 恐龍與動畫舞台 -->
+      <div class="w-full bg-gradient-to-b from-amber-100 via-white to-amber-50 rounded-3xl p-5 border-4 border-amber-300 flex items-center justify-around relative mb-3 min-h-[190px] shadow-lg">
+        <div class="flex flex-col items-center">
+          <div id="dinoPlayer" class="text-5xl sm:text-6xl anim-wiggle">🧑‍🍳</div>
+          <span class="text-xs font-black text-amber-800 mt-1">小主廚</span>
+          <div id="dinoHearts" class="text-rose-500 text-xs mt-0.5">❤️❤️❤️</div>
+        </div>
+
+        <div id="dinoFx" class="text-2xl font-comic font-black text-orange-500 opacity-0 transition-opacity pointer-events-none text-center">
+          🍗 好吃！
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div id="dinoAvatar" class="text-6xl sm:text-7xl anim-bounce transition-transform duration-300">🦖</div>
+          <span id="dinoMood" class="text-xs font-black text-orange-700 mt-1">好想吃點心...</span>
+        </div>
+      </div>
+
+      <!-- 恐龍題目與點心按鈕 -->
+      <div class="w-full bg-white/95 border-3 border-orange-400 rounded-3xl p-4 text-center shadow-md">
+        <div class="text-xs font-black text-amber-700 mb-1">
+          請給恐龍正確的算式點心：
+        </div>
+        <div id="dinoQuestion" class="text-4xl sm:text-5xl font-comic font-black text-orange-600 my-2">
+          4 + 3 = ?
+        </div>
+        <div id="dinoOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 8. 通關大煙火結算彈窗 ==================== -->
+  <div id="resultModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-gradient-to-b from-amber-50 via-white to-rose-50 border-4 border-amber-400 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl anim-pop relative">
+      <div id="resultIcon" class="text-6xl mb-2">🎆</div>
+      <h3 id="resultTitle" class="text-2xl sm:text-3xl font-comic font-black text-rose-600">恭喜大過關！</h3>
+      <div id="resultStars" class="text-3xl my-2 text-amber-400">⭐⭐⭐</div>
+      <p id="resultDesc" class="text-amber-900 text-sm font-bold mb-4">順利完成 10 道加減法大挑戰！</p>
+
+      <div class="bg-amber-100/80 rounded-2xl p-3 mb-5 border-2 border-amber-300 text-sm flex justify-around">
+        <div>
+          <span class="text-xs font-bold text-amber-700 block">通關分數</span>
+          <span id="resultScore" class="text-2xl font-comic font-black text-emerald-600">100</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-amber-700 block">答題成果</span>
+          <span id="resultStat" class="text-xl font-comic font-black text-rose-500">10 / 10 題</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <!-- 錯題複習按鈕 (有錯題時突出提醒) -->
+        <button id="reviewMistakesBtn" onclick="GameApp.openReviewModal()" class="w-full py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 font-black text-white shadow-md border-2 border-white flex items-center justify-center gap-2 text-sm candy-btn">
+          <i class="fa-solid fa-book-open text-amber-300"></i>
+          <span id="reviewMistakesText">錯題複習本 (0 題)</span>
+        </button>
+
+        <!-- 繼續下一關大按鈕 (帶亮眼呼吸光) -->
+        <button id="nextLevelBtn" onclick="GameApp.nextLevel()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 font-comic font-black text-white shadow-xl candy-btn flex items-center justify-center gap-2 text-base border-2 border-white">
+          <span>繼續挑戰下一關 🚀</span>
+          <i class="fa-solid fa-circle-chevron-right"></i>
+        </button>
+
+        <div class="flex gap-2 mt-1">
+          <button onclick="GameApp.restartCurrentLevel()" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 font-black text-white shadow border-2 border-white text-xs sm:text-sm candy-btn">
+            再玩一次 🔄
+          </button>
+          <button onclick="GameApp.backToLevelSelect()" class="flex-1 py-2.5 rounded-2xl bg-purple-500 hover:bg-purple-600 font-black text-white shadow border-2 border-white text-xs sm:text-sm candy-btn">
+            關卡選單 🗺️
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8.5 錯題複習專區彈窗 ==================== -->
+  <div id="reviewModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-4 border-rose-400 rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col p-5 shadow-2xl anim-pop relative">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-rose-100">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-xl font-black">
+            📖
+          </div>
+          <div>
+            <h3 class="text-xl font-comic font-black text-rose-600">本關錯題複習本</h3>
+            <p class="text-xs font-bold text-amber-700">記住正確算式，下次更厲害！</p>
+          </div>
+        </div>
+        <button onclick="GameApp.closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-black flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 錯題清單 -->
+      <div id="reviewListContainer" class="overflow-y-auto py-3 space-y-2.5 flex-1 pr-1">
+        <!-- 由 JS 動態生成錯題卡片 -->
+      </div>
+
+      <div class="pt-3 border-t-2 border-rose-100">
+        <button onclick="GameApp.closeReviewModal()" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 font-comic font-black text-amber-950 text-sm shadow candy-btn">
+          記住了！返回結算畫面 ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. 數學法寶 (加減法速覽) ==================== -->
+  <div id="cheatModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-5 shadow-2xl anim-pop flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-amber-100">
+        <h3 class="text-xl font-comic font-black text-amber-800 flex items-center gap-2">
+          <span>🎒</span> 數學魔法小秘訣
+        </h3>
+        <button onclick="GameApp.toggleCheatModal(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-black flex items-center justify-center">✕</button>
+      </div>
+      <div class="py-3 text-sm text-amber-900 space-y-3">
+        <div class="bg-emerald-50 p-3 rounded-2xl border-2 border-emerald-200">
+          <p class="font-black text-emerald-800">➕ 加法小精靈技巧：</p>
+          <p class="text-xs mt-1 text-emerald-700">「把大的數字放在心裡，伸出小手數上去！」例如 8 + 3，從 8 往上數 9、10、11！</p>
+        </div>
+        <div class="bg-rose-50 p-3 rounded-2xl border-2 border-rose-200">
+          <p class="font-black text-rose-800">➖ 減法小精靈技巧：</p>
+          <p class="text-xs mt-1 text-rose-700">「從原來的數字慢慢倒著數回去！」例如 9 - 2，從 9 倒數 8、7！答案就是 7 囉！</p>
+        </div>
+        <div class="bg-sky-50 p-3 rounded-2xl border-2 border-sky-200">
+          <p class="font-black text-sky-800">💡 兩位數小幫手：</p>
+          <p class="text-xs mt-1 text-sky-700">個位和個位相加減，十位和十位相加減，按部就班算得又快又準！</p>
+        </div>
+      </div>
+      <button onclick="GameApp.toggleCheatModal(false)" class="w-full py-2.5 rounded-2xl bg-amber-400 font-black text-amber-950 text-sm candy-btn">
+        懂了！回遊戲 🚀
+      </button>
+    </div>
+  </div>
+
+  <footer class="py-2 text-center text-xs font-bold text-amber-800/70 z-10">
+    萌寵加減樂園 • 5 大遊戲類別 × 6 大關卡 (每關 10 題不重複) 歡樂挑戰
+  </footer>
+
+  <script>
+    /**
+     * Web Audio API 純原創音效引擎（無需任何外部音檔）
+     */
+    const SoundEngine = (function() {
+      let ctx = null;
+      let enabled = true;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        const btn = document.getElementById('soundToggleBtn');
+        if (enabled) {
+          btn.innerHTML = '<i class="fa-solid fa-volume-high text-lg"></i>';
+          btn.classList.remove('text-gray-400');
+          btn.classList.add('text-amber-600');
+          playTone(523.25, 'sine', 0.1);
+        } else {
+          btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-lg"></i>';
+          btn.classList.remove('text-amber-600');
+          btn.classList.add('text-gray-400');
+        }
+      }
+
+      function playTone(freq, type = 'sine', duration = 0.15, volume = 0.25) {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function playCorrect() {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        // 清脆響亮的 C 大調歡樂四連音 (C5 -> E5 -> G5 -> C6)
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          gain.gain.setValueAtTime(0.22, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.20);
+        });
+      }
+
+      function playWrong() {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        // 柔和但清晰的雙音提示 (低音 Boing 滑音 + 提醒顫音，不刺耳)
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(261.63, now); // C4
+        osc.frequency.exponentialRampToValueAtTime(146.83, now + 0.28); // D3
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+
+        // 伴隨輕微的鼓聲撞擊感
+        const thud = audioCtx.createOscillator();
+        const thudGain = audioCtx.createGain();
+        thud.type = 'sine';
+        thud.frequency.setValueAtTime(110, now);
+        thud.frequency.linearRampToValueAtTime(55, now + 0.25);
+        thudGain.gain.setValueAtTime(0.3, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        thud.connect(thudGain);
+        thudGain.connect(audioCtx.destination);
+        thud.start(now);
+        thud.stop(now + 0.26);
+      }
+
+      function playPop() {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.08);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      function playFireworkBlast() {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const boom = audioCtx.createOscillator();
+        const boomGain = audioCtx.createGain();
+        boom.type = 'triangle';
+        boom.frequency.setValueAtTime(160, now);
+        boom.frequency.exponentialRampToValueAtTime(35, now + 0.5);
+        boomGain.gain.setValueAtTime(0.35, now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        boom.connect(boomGain);
+        boomGain.connect(audioCtx.destination);
+        boom.start(now);
+        boom.stop(now + 0.52);
+      }
+
+      function playVictory() {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const melody = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        melody.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.12);
+          gain.gain.setValueAtTime(0.25, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.38);
+        });
+      }
+
+      function playNom() {
+        if (!enabled) return;
+        playTone(600, 'sine', 0.1, 0.25);
+        setTimeout(() => playTone(850, 'sine', 0.15, 0.25), 90);
+      }
+
+      return {
+        toggle,
+        playTone,
+        playCorrect,
+        playWrong,
+        playPop,
+        playFireworkBlast,
+        playVictory,
+        playNom
+      };
+    })();
+
+    /**
+     * 煙火動畫系統 (Fireworks Animation Canvas)
+     */
+    const FireworksEngine = (function() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rockets = [];
+      let animId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      class Rocket {
+        constructor(targetX, targetY) {
+          this.x = targetX + (Math.random() - 0.5) * 80;
+          this.y = canvas.height;
+          this.targetY = targetY;
+          this.vy = -(11 + Math.random() * 5);
+          this.color = ['#F59E0B', '#10B981', '#38BDF8', '#F43F5E', '#A855F7', '#EC4899'][Math.floor(Math.random() * 6)];
+          this.exploded = false;
+        }
+
+        update() {
+          this.y += this.vy;
+          if (this.vy < -2) this.vy += 0.2;
+          if (this.y <= this.targetY || this.vy >= -2) {
+            this.explode();
+          }
+        }
+
+        explode() {
+          this.exploded = true;
+          SoundEngine.playFireworkBlast();
+          const count = 40 + Math.floor(Math.random() * 25);
+          for (let i = 0; i < count; i++) {
+            particles.push(new Particle(this.x, this.y, this.color));
+          }
+        }
+
+        draw() {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = this.color;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      class Particle {
+        constructor(x, y, baseColor) {
+          this.x = x;
+          this.y = y;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 5.5 + 1.2;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed;
+          this.color = Math.random() > 0.3 ? baseColor : '#FFF';
+          this.alpha = 1;
+          this.decay = 0.016 + Math.random() * 0.016;
+          this.size = Math.random() * 3.5 + 1.5;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.vy += 0.08;
+          this.vx *= 0.98;
+          this.vy *= 0.98;
+          this.alpha -= this.decay;
+        }
+
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, this.alpha);
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = this.color;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function launchShow(waves = 5) {
+        let wave = 0;
+        const timer = setInterval(() => {
+          const rx = canvas.width * 0.2 + Math.random() * canvas.width * 0.6;
+          const ry = canvas.height * 0.2 + Math.random() * canvas.height * 0.35;
+          rockets.push(new Rocket(rx, ry));
+          wave++;
+          if (wave >= waves) clearInterval(timer);
+        }, 320);
+
+        if (!animId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          rockets[i].update();
+          rockets[i].draw();
+          if (rockets[i].exploded) rockets.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          particles[i].update();
+          particles[i].draw();
+          if (particles[i].alpha <= 0) particles.splice(i, 1);
+        }
+        if (rockets.length > 0 || particles.length > 0) {
+          animId = requestAnimationFrame(loop);
+        } else {
+          animId = null;
+        }
+      }
+
+      return { launchShow };
+    })();
+
+    /**
+     * 6 大關卡定義 (加法與減法階段)
+     * 第1關：一位數加法 (1~9 + 1~9)
+     * 第2關：一位數加二位數 (如 5 + 14 或 12 + 6)
+     * 第3關：二位數加二位數不超過30 (如 11 + 15 <= 30)
+     * 第4關：一位數減一位數 (如 8 - 3 >= 0)
+     * 第5關：二位數減一位數 (如 17 - 5 或 24 - 8)
+     * 第6關：二位數減二位數不超過30 (如 28 - 14)
+     */
+    const LEVEL_CONFIGS = [
+      {
+        level: 1,
+        title: '第 1 關：萌芽冒險',
+        desc: '一位數加法 (1~9 + 1~9)',
+        type: 'add',
+        badge: '🌱 基礎加法'
+      },
+      {
+        level: 2,
+        title: '第 2 關：乘風破浪',
+        desc: '一位數加二位數 (如 5 + 14)',
+        type: 'add',
+        badge: '⛵ 進階加法'
+      },
+      {
+        level: 3,
+        title: '第 3 關：森林勇士',
+        desc: '二位數加二位數 (總和 ≤ 30)',
+        type: 'add',
+        badge: '🛡️ 雙十加法'
+      },
+      {
+        level: 4,
+        title: '第 4 關：尋寶初探',
+        desc: '一位數減一位數 (如 9 - 4)',
+        type: 'sub',
+        badge: '🧭 基礎減法'
+      },
+      {
+        level: 5,
+        title: '第 5 關：寶藏密碼',
+        desc: '二位數減一位數 (如 18 - 6)',
+        type: 'sub',
+        badge: '💎 進階減法'
+      },
+      {
+        level: 6,
+        title: '第 6 關：大師殿堂',
+        desc: '二位數減二位數 (被減數 ≤ 30)',
+        type: 'sub',
+        badge: '👑 雙十減法'
+      }
+    ];
+
+    /**
+     * 題目生成工廠：精準產出各關卡的算式池，保證 10 題完全不重複！
+     */
+    const QuestionFactory = (function() {
+      function generateLevelPool(lvl) {
+        const pool = [];
+        if (lvl === 1) {
+          // 第1關：一位數加一位數 (a: 1~9, b: 1~9)
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 1; b <= 9; b++) {
+              pool.push({ a, b, op: '+', ans: a + b, scope: '一位數加法' });
+            }
+          }
+        } else if (lvl === 2) {
+          // 第2關：一位數加二位數 (如 a: 1~9, b: 10~20 或 a: 10~20, b: 1~9)
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 10; b <= 20; b++) {
+              if (Math.random() > 0.5) {
+                pool.push({ a, b, op: '+', ans: a + b, scope: '一位數加二位數' });
+              } else {
+                pool.push({ a: b, b: a, op: '+', ans: a + b, scope: '一位數加二位數' });
+              }
+            }
+          }
+        } else if (lvl === 3) {
+          // 第3關：二位數加二位數不超過30 (a: 10~20, b: 10~(30-a))
+          for (let a = 10; a <= 20; a++) {
+            for (let b = 10; b <= (30 - a); b++) {
+              pool.push({ a, b, op: '+', ans: a + b, scope: '二位數加二位數 (≤30)' });
+            }
+          }
+        } else if (lvl === 4) {
+          // 第4關：一位數減一位數 (a: 1~9, b: 0~a 或 1~a)
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 0; b <= a; b++) {
+              pool.push({ a, b, op: '-', ans: a - b, scope: '一位數減一位數' });
+            }
+          }
+        } else if (lvl === 5) {
+          // 第5關：二位數減一位數 (a: 11~29, b: 1~9)
+          for (let a = 11; a <= 29; a++) {
+            for (let b = 1; b <= 9; b++) {
+              if (a - b >= 0) {
+                pool.push({ a, b, op: '-', ans: a - b, scope: '二位數減一位數' });
+              }
+            }
+          }
+        } else if (lvl === 6) {
+          // 第6關：二位數減二位數不超過30 (a: 10~30, b: 10~a)
+          for (let a = 10; a <= 30; a++) {
+            for (let b = 10; b <= a; b++) {
+              pool.push({ a, b, op: '-', ans: a - b, scope: '二位數減二位數 (≤30)' });
+            }
+          }
+        }
+
+        // 洗牌算法 (Fisher-Yates Shuffle)
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+
+        // 取前 10 題，確保 10 題絕對不重複
+        return pool.slice(0, 10);
+      }
+
+      function generateOptions(correctAnswer) {
+        const set = new Set([correctAnswer]);
+        while (set.size < 4) {
+          const offset = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+          let fake = correctAnswer + offset;
+          if (fake < 0) fake = Math.abs(fake) + 1;
+          if (fake === correctAnswer) fake += 2;
+          set.add(fake);
+        }
+        return Array.from(set).sort(() => Math.random() - 0.5);
+      }
+
+      return { generateLevelPool, generateOptions };
+    })();
+
+    /**
+     * 遊戲總控制器 GameApp (關卡解鎖、10題不重複題目管理、錯題收集與結算)
+     */
+    const GameApp = (function() {
+      let currentMode = 'orchard';
+      let currentLevel = 1;
+      const TOTAL_LEVELS = 6;
+      const QUESTIONS_PER_LEVEL = 10;
+
+      let currentLevelQuestions = [];
+      let currentMistakes = [];
+
+      // 玩家通關進度紀錄
+      let progress = {
+        orchard: { unlocked: 1, stars: [0,0,0,0,0,0] },
+        balloon: { unlocked: 1, stars: [0,0,0,0,0,0] },
+        memory: { unlocked: 1, stars: [0,0,0,0,0,0] },
+        missing: { unlocked: 1, stars: [0,0,0,0,0,0] },
+        dino: { unlocked: 1, stars: [0,0,0,0,0,0] }
+      };
+
+      try {
+        const saved = localStorage.getItem('math_kids_adventure_progress_v2');
+        if (saved) progress = Object.assign(progress, JSON.parse(saved));
+      } catch (e) {}
+
+      function saveProgress() {
+        try {
+          localStorage.setItem('math_kids_adventure_progress_v2', JSON.stringify(progress));
+        } catch (e) {}
+        updateHomeBadges();
+      }
+
+      function updateHomeBadges() {
+        ['orchard', 'balloon', 'memory', 'missing', 'dino'].forEach(m => {
+          const el = document.getElementById(`${m}ProgressText`);
+          if (el) {
+            el.textContent = `已解鎖：第 ${progress[m].unlocked} / 6 關`;
+          }
+        });
+      }
+
+      function prepareQuestionsForLevel(lvl) {
+        currentLevelQuestions = QuestionFactory.generateLevelPool(lvl);
+        currentMistakes = [];
+      }
+
+      function getQuestionByIndex(idx) {
+        return currentLevelQuestions[idx] || currentLevelQuestions[0];
+      }
+
+      function getLevelQuestions() {
+        return currentLevelQuestions;
+      }
+
+      function recordMistake(question, userChoice) {
+        // 避免重複加入
+        const exists = currentMistakes.some(m => m.a === question.a && m.b === question.b && m.op === question.op);
+        if (!exists) {
+          currentMistakes.push({
+            a: question.a,
+            b: question.b,
+            op: question.op,
+            ans: question.ans,
+            userChoice: userChoice !== undefined ? userChoice : '逾時未答'
+          });
+        }
+      }
+
+      function hideAllViews() {
+        ['home', 'levels', 'orchard', 'balloon', 'memory', 'missing', 'dino'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        });
+      }
+
+      function showView(viewId) {
+        hideAllViews();
+        const el = document.getElementById(`view-${viewId}`);
+        if (el) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        }
+      }
+
+      function navigateHome() {
+        BalloonMode.stop();
+        closeResult();
+        closeReviewModal();
+        updateHomeBadges();
+        showView('home');
+      }
+
+      function openLevelSelect(mode) {
+        currentMode = mode;
+        const titles = {
+          orchard: '🍎 森林小兔採果趣',
+          balloon: '🎈 夢幻氣球爆爆樂',
+          memory: '🃏 動物夥伴翻牌卡',
+          missing: '🎯 糖果填空神射手',
+          dino: '🦖 餵飽貪吃小恐龍'
+        };
+        document.getElementById('levelSelectTitle').textContent = `${titles[mode]} • 選擇關卡`;
+        renderLevelsList();
+        showView('levels');
+      }
+
+      function renderLevelsList() {
+        const container = document.getElementById('levelsListContainer');
+        container.innerHTML = '';
+        const userModeProg = progress[currentMode];
+
+        LEVEL_CONFIGS.forEach(cfg => {
+          const isUnlocked = cfg.level <= userModeProg.unlocked;
+          const starsEarned = userModeProg.stars[cfg.level - 1] || 0;
+          let starStr = '';
+          for (let s = 1; s <= 3; s++) starStr += s <= starsEarned ? '⭐' : '☆';
+
+          const card = document.createElement('div');
+          card.className = `p-3.5 sm:p-4 rounded-2xl border-3 transition-all flex items-center justify-between ${
+            isUnlocked
+              ? 'bg-white border-amber-300 shadow-md cursor-pointer candy-btn'
+              : 'bg-white/40 border-slate-200 opacity-60 cursor-not-allowed'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl ${isUnlocked ? 'bg-amber-400 text-white' : 'bg-slate-300 text-slate-500'} font-comic font-black text-xl flex items-center justify-center shadow-sm">
+                ${isUnlocked ? cfg.level : '<i class="fa-solid fa-lock"></i>'}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-comic font-black text-base sm:text-lg text-slate-800">${cfg.title}</h3>
+                  <span class="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-md">${cfg.badge}</span>
+                </div>
+                <p class="text-xs font-bold text-slate-500 mt-0.5">題目內容：${cfg.desc} (10 題不重複)</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-amber-500 text-sm font-black">${isUnlocked ? starStr : '尚未解鎖'}</div>
+              <span class="text-xs font-black ${isUnlocked ? 'text-rose-500' : 'text-slate-400'}">
+                ${isUnlocked ? '開始闖關 &rarr;' : '需通過前一關'}
+              </span>
+            </div>
+          `;
+
+          if (isUnlocked) {
+            card.onclick = () => startLevel(cfg.level);
+          }
+          container.appendChild(card);
+        });
+      }
+
+      function backToLevelSelect() {
+        closeResult();
+        closeReviewModal();
+        openLevelSelect(currentMode);
+      }
+
+      function startLevel(lvl) {
+        currentLevel = lvl;
+        closeResult();
+        closeReviewModal();
+        prepareQuestionsForLevel(lvl); // 產生當前關卡 10 道不重複題
+        showView(currentMode);
+
+        if (currentMode === 'orchard') OrchardMode.start(lvl);
+        else if (currentMode === 'balloon') BalloonMode.start(lvl);
+        else if (currentMode === 'memory') MemoryMode.start(lvl);
+        else if (currentMode === 'missing') MissingMode.start(lvl);
+        else if (currentMode === 'dino') DinoMode.start(lvl);
+      }
+
+      function restartCurrentLevel() {
+        startLevel(currentLevel);
+      }
+
+      function nextLevel() {
+        if (currentLevel < TOTAL_LEVELS) {
+          startLevel(currentLevel + 1);
+        } else {
+          backToLevelSelect();
+        }
+      }
+
+      function showLevelClear({ score, statVal = '10 / 10 題', stars = 3, icon = '🎆', desc = '' }) {
+        const modal = document.getElementById('resultModal');
+        const userModeProg = progress[currentMode];
+
+        // 解鎖下一關並記錄星星
+        if (currentLevel + 1 > userModeProg.unlocked && currentLevel < TOTAL_LEVELS) {
+          userModeProg.unlocked = currentLevel + 1;
+        }
+        if (stars > (userModeProg.stars[currentLevel - 1] || 0)) {
+          userModeProg.stars[currentLevel - 1] = stars;
+        }
+        saveProgress();
+
+        const titleEl = document.getElementById('resultTitle');
+        const nextBtn = document.getElementById('nextLevelBtn');
+
+        if (currentLevel < TOTAL_LEVELS) {
+          titleEl.textContent = `太棒了！第 ${currentLevel} 關通過！`;
+          nextBtn.innerHTML = `<span>繼續挑戰第 ${currentLevel + 1} 關 🚀</span> <i class="fa-solid fa-circle-chevron-right"></i>`;
+          nextBtn.onclick = () => nextLevel();
+        } else {
+          titleEl.textContent = `🎉 恭喜破關！榮獲全通關勳章！`;
+          nextBtn.innerHTML = `<span>稱霸全部 6 大關卡 🏆 回選單</span>`;
+          nextBtn.onclick = () => backToLevelSelect();
+        }
+
+        document.getElementById('resultScore').textContent = score;
+        document.getElementById('resultStat').textContent = statVal;
+        document.getElementById('resultIcon').textContent = icon;
+        document.getElementById('resultDesc').textContent = desc || `太棒了！成功完成 10 道數學加減法題目！`;
+
+        // 錯題複習按鈕設定
+        const reviewBtn = document.getElementById('reviewMistakesBtn');
+        const reviewText = document.getElementById('reviewMistakesText');
+        const mistakesCount = currentMistakes.length;
+        if (mistakesCount > 0) {
+          reviewText.textContent = `錯題複習本 (${mistakesCount} 題需要加強 ✍️)`;
+          reviewBtn.className = 'w-full py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 font-black text-white shadow-md border-2 border-white flex items-center justify-center gap-2 text-sm candy-btn';
+        } else {
+          reviewText.textContent = `全數答對！查看成果 (0 題錯題 ✨)`;
+          reviewBtn.className = 'w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 font-black text-white shadow-md border-2 border-white flex items-center justify-center gap-2 text-sm candy-btn';
+        }
+
+        let starStr = '';
+        for (let i = 0; i < 3; i++) starStr += i < stars ? '⭐' : '☆';
+        document.getElementById('resultStars').textContent = starStr;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        // 放煙火與播放勝利音樂
+        FireworksEngine.launchShow(6);
+        SoundEngine.playVictory();
+      }
+
+      function closeResult() {
+        const modal = document.getElementById('resultModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openReviewModal() {
+        const modal = document.getElementById('reviewModal');
+        const list = document.getElementById('reviewListContainer');
+        list.innerHTML = '';
+
+        if (currentMistakes.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-8">
+              <div class="text-5xl mb-2">🌟</div>
+              <h4 class="text-lg font-comic font-black text-amber-600">超級滿分！全數正確！</h4>
+              <p class="text-xs font-bold text-slate-500 mt-1">這 10 題你全部算對了，沒有任何錯題喔！</p>
+            </div>
+          `;
+        } else {
+          currentMistakes.forEach((m, idx) => {
+            const card = document.createElement('div');
+            card.className = 'bg-rose-50 p-3.5 rounded-2xl border-2 border-rose-200 flex items-center justify-between shadow-sm';
+            card.innerHTML = `
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-rose-400 text-white font-comic font-black text-sm flex items-center justify-center">
+                  ${idx + 1}
+                </span>
+                <div>
+                  <div class="text-xl font-comic font-black text-slate-800">
+                    ${m.a} ${m.op} ${m.b} = <span class="text-emerald-600 underline font-extrabold">${m.ans}</span>
+                  </div>
+                  <div class="text-xs font-bold text-rose-500">當時填寫：${m.userChoice}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="bg-amber-400 text-amber-950 font-black text-xs px-2.5 py-1 rounded-xl shadow-sm">
+                  正確答案是 ${m.ans}
+                </span>
+              </div>
+            `;
+            list.appendChild(card);
+          });
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeReviewModal() {
+        const modal = document.getElementById('reviewModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function toggleCheatModal(show) {
+        const modal = document.getElementById('cheatModal');
+        if (show) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        } else {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      return {
+        QUESTIONS_PER_LEVEL,
+        getQuestionByIndex,
+        getLevelQuestions,
+        recordMistake,
+        navigateHome,
+        openLevelSelect,
+        backToLevelSelect,
+        startLevel,
+        restartCurrentLevel,
+        nextLevel,
+        showLevelClear,
+        openReviewModal,
+        closeReviewModal,
+        toggleCheatModal,
+        updateHomeBadges
+      };
+    })();
+
+    /**
+     * 模式 1：森林小兔採果趣 (每關 10 題不重複)
+     */
+    const OrchardMode = (function() {
+      let level = 1;
+      let questionIndex = 1;
+      let apples = 0;
+      let correctCount = 0;
+      let current = null;
+      let isBusy = false;
+
+      function start(lvl) {
+        level = lvl;
+        questionIndex = 1;
+        apples = 0;
+        correctCount = 0;
+        isBusy = false;
+        document.getElementById('orchardLevelTag').textContent = `第 ${level} 關`;
+        document.getElementById('orchardScopeDesc').textContent = LEVEL_CONFIGS[level-1].desc;
+        updateUI();
+        nextQuestion();
+      }
+
+      function updateUI() {
+        document.getElementById('orchardProgress').textContent = `第 ${questionIndex} / 10 題`;
+        document.getElementById('orchardScore').textContent = `🍎 × ${apples}`;
+      }
+
+      function nextQuestion() {
+        if (questionIndex > GameApp.QUESTIONS_PER_LEVEL) {
+          finishLevel();
+          return;
+        }
+
+        isBusy = false;
+        current = GameApp.getQuestionByIndex(questionIndex - 1);
+        const eqEl = document.getElementById('orchardEquation');
+        eqEl.textContent = `${current.a} ${current.op} ${current.b} = ?`;
+        eqEl.classList.remove('anim-pop');
+        void eqEl.offsetWidth;
+        eqEl.classList.add('anim-pop');
+
+        const fb = document.getElementById('orchardFeedback');
+        fb.innerHTML = '<p class="text-xs text-emerald-600 font-bold">點擊下方寫有正確數字的蘋果籃！</p>';
+
+        const opts = QuestionFactory.generateOptions(current.ans);
+        const container = document.getElementById('orchardOptions');
+        container.innerHTML = '';
+
+        opts.forEach(ans => {
+          const btn = document.createElement('button');
+          btn.dataset.answer = ans;
+          btn.className = 'orchard-opt-btn py-4 rounded-3xl bg-white border-3 border-emerald-400 text-emerald-800 font-comic font-black text-3xl shadow-md candy-btn flex items-center justify-center gap-2 transition-all';
+          btn.innerHTML = `<span class="text-2xl">🍎</span><span>${ans}</span>`;
+          btn.onclick = () => checkAnswer(ans, btn);
+          container.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(chosen, btn) {
+        if (isBusy) return;
+        isBusy = true;
+        const fb = document.getElementById('orchardFeedback');
+        const allBtns = document.querySelectorAll('.orchard-opt-btn');
+
+        if (chosen === current.ans) {
+          apples++;
+          correctCount++;
+          SoundEngine.playCorrect();
+          btn.classList.add('bg-emerald-500', 'text-white', 'ring-4', 'ring-emerald-300', 'scale-105');
+          fb.innerHTML = `<span class="text-emerald-700 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-2xl answer-feedback-pop">🎉 答對了！ ${current.a} ${current.op} ${current.b} = ${current.ans}</span>`;
+
+          questionIndex++;
+          updateUI();
+          setTimeout(nextQuestion, 900);
+        } else {
+          GameApp.recordMistake(current, chosen);
+          SoundEngine.playWrong();
+          btn.classList.add('bg-rose-500', 'text-white', 'anim-shake');
+
+          // 高亮顯示正確答案按鈕，讓小朋友清楚辨識
+          allBtns.forEach(b => {
+            if (parseInt(b.dataset.answer, 10) === current.ans) {
+              b.classList.remove('bg-white', 'text-emerald-800');
+              b.classList.add('bg-amber-400', 'text-amber-950', 'pulse-correct-glow', 'scale-105');
+            }
+          });
+
+          fb.innerHTML = `<span class="text-rose-600 bg-rose-100 border-2 border-rose-300 px-3 py-1 rounded-2xl answer-feedback-pop">❌ 答錯囉！正確答案是 <span class="text-emerald-700 text-xl underline font-black ml-1 mr-1">${current.ans}</span> (${current.a} ${current.op} ${current.b} = ${current.ans})</span>`;
+
+          questionIndex++;
+          updateUI();
+          setTimeout(nextQuestion, 1800);
+        }
+      }
+
+      function finishLevel() {
+        const stars = correctCount >= 9 ? 3 : (correctCount >= 7 ? 2 : 1);
+        GameApp.showLevelClear({
+          score: apples * 10,
+          statVal: `${correctCount} / 10 題`,
+          stars,
+          icon: '🐰',
+          desc: `小兔子歡呼！成功採下 ${apples} 顆大蘋果！`
+        });
+      }
+
+      return { start };
+    })();
+
+    /**
+     * 模式 2：夢幻氣球爆爆樂 (每關 10 題不重複)
+     */
+    const BalloonMode = (function() {
+      let level = 1;
+      let questionIndex = 1;
+      let score = 0;
+      let hearts = 3;
+      let currentProblem = null;
+      let activeBalloons = [];
+      let spawnTimer = null;
+      let animFrameId = null;
+      let isBusy = false;
+      const sky = document.getElementById('balloonSky');
+      const toast = document.getElementById('balloonToast');
+
+      function start(lvl) {
+        level = lvl;
+        questionIndex = 1;
+        score = 0;
+        hearts = 3;
+        isBusy = false;
+        hideToast();
+        activeBalloons.forEach(b => b.el.remove());
+        activeBalloons = [];
+
+        document.getElementById('balloonLevelTag').textContent = `第 ${level} 關`;
+        updateUI();
+        nextRound();
+
+        if (spawnTimer) clearInterval(spawnTimer);
+        spawnTimer = setInterval(spawnWave, 2600);
+
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        loop();
+      }
+
+      function stop() {
+        if (spawnTimer) clearInterval(spawnTimer);
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        activeBalloons.forEach(b => b.el.remove());
+        activeBalloons = [];
+        hideToast();
+      }
+
+      function updateUI() {
+        document.getElementById('balloonProgress').textContent = `進度: ${questionIndex} / 10 題`;
+        document.getElementById('balloonScore').textContent = score;
+        let heartStr = '';
+        for (let i = 0; i < hearts; i++) heartStr += '❤️';
+        document.getElementById('balloonHearts').textContent = heartStr || '💔';
+      }
+
+      function showToast(msg, isSuccess) {
+        toast.innerHTML = msg;
+        toast.className = `absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-2xl font-comic font-black text-xs sm:text-sm shadow-xl border-2 answer-feedback-pop whitespace-nowrap ${
+          isSuccess ? 'bg-emerald-100 text-emerald-800 border-emerald-400' : 'bg-rose-100 text-rose-700 border-rose-400'
+        }`;
+        toast.classList.remove('hidden');
+      }
+
+      function hideToast() {
+        toast.classList.add('hidden');
+      }
+
+      function nextRound() {
+        if (questionIndex > GameApp.QUESTIONS_PER_LEVEL) {
+          stop();
+          const stars = hearts === 3 ? 3 : (hearts >= 2 ? 2 : 1);
+          GameApp.showLevelClear({
+            score,
+            statVal: `${hearts} 顆心存活`,
+            stars,
+            icon: '🎈',
+            desc: `夢幻氣球全數突破！順利通過第 ${level} 關！`
+          });
+          return;
+        }
+
+        isBusy = false;
+        hideToast();
+        currentProblem = GameApp.getQuestionByIndex(questionIndex - 1);
+        document.getElementById('balloonTarget').textContent = `${currentProblem.a} ${currentProblem.op} ${currentProblem.b} = ?`;
+        spawnWave();
+      }
+
+      function spawnWave() {
+        if (hearts <= 0 || questionIndex > GameApp.QUESTIONS_PER_LEVEL || isBusy) return;
+        const options = QuestionFactory.generateOptions(currentProblem.ans);
+        const balloonStyles = [
+          { bg: 'from-pink-400 to-rose-500', emoji: '🐻' },
+          { bg: 'from-amber-400 to-orange-500', emoji: '🦊' },
+          { bg: 'from-emerald-400 to-teal-500', emoji: '🐸' },
+          { bg: 'from-sky-400 to-blue-500', emoji: '🐼' }
+        ];
+
+        options.forEach((val, i) => {
+          const balloon = document.createElement('div');
+          const leftPercent = 8 + i * 23 + (Math.random() * 5 - 2.5);
+          const style = balloonStyles[i % 4];
+
+          balloon.className = `absolute cursor-pointer rounded-full w-14 h-18 sm:w-16 sm:h-20 bg-gradient-to-t ${style.bg} flex flex-col items-center justify-center font-comic font-black text-xl text-white shadow-lg border-2 border-white candy-btn`;
+          balloon.innerHTML = `<span class="text-xs">${style.emoji}</span><span>${val}</span><div class="absolute -bottom-2 w-1.5 h-3 bg-white/70 rounded-full"></div>`;
+
+          const obj = {
+            el: balloon,
+            value: val,
+            y: sky.clientHeight + 10,
+            xPercent: leftPercent,
+            speed: 1.1 + Math.random() * 0.5
+          };
+
+          balloon.onclick = () => onPop(obj);
+          sky.appendChild(balloon);
+          activeBalloons.push(obj);
+        });
+      }
+
+      function onPop(obj) {
+        if (isBusy) return;
+        SoundEngine.playPop();
+
+        if (obj.value === currentProblem.ans) {
+          isBusy = true;
+          score += 20;
+          SoundEngine.playCorrect();
+          obj.el.classList.add('pulse-correct-glow', 'scale-125');
+          showToast(`🎉 答對了！${currentProblem.a} ${currentProblem.op} ${currentProblem.b} = ${currentProblem.ans}`, true);
+
+          setTimeout(() => {
+            activeBalloons.forEach(b => b.el.remove());
+            activeBalloons = [];
+            questionIndex++;
+            updateUI();
+            nextRound();
+          }, 800);
+        } else {
+          isBusy = true;
+          hearts--;
+          GameApp.recordMistake(currentProblem, obj.value);
+          SoundEngine.playWrong();
+          obj.el.classList.add('anim-shake');
+
+          // 突顯天空上正確數字的氣球，指引小朋友
+          activeBalloons.forEach(b => {
+            if (b.value === currentProblem.ans) {
+              b.el.classList.add('pulse-correct-glow', 'scale-125');
+            }
+          });
+
+          showToast(`❌ 答錯囉！正確答案是 <span class="text-lg underline ml-1 mr-1">${currentProblem.ans}</span> 喔！🎈`, false);
+          updateUI();
+
+          if (hearts <= 0) {
+            setTimeout(() => {
+              stop();
+              GameApp.showLevelClear({
+                score,
+                statVal: `${questionIndex - 1} / 10 題`,
+                stars: 1,
+                icon: '💨',
+                desc: '愛心用光囉，查看錯題複習本，整備好再來挑戰！'
+              });
+            }, 1600);
+            return;
+          }
+
+          setTimeout(() => {
+            activeBalloons.forEach(b => b.el.remove());
+            activeBalloons = [];
+            questionIndex++;
+            updateUI();
+            nextRound();
+          }, 1800);
+        }
+      }
+
+      function loop() {
+        for (let i = activeBalloons.length - 1; i >= 0; i--) {
+          const b = activeBalloons[i];
+          b.y -= b.speed;
+          b.el.style.top = `${b.y}px`;
+          b.el.style.left = `${b.xPercent}%`;
+          if (b.y < -80) {
+            b.el.remove();
+            activeBalloons.splice(i, 1);
+          }
+        }
+        animFrameId = requestAnimationFrame(loop);
+      }
+
+      return { start, stop };
+    })();
+
+    /**
+     * 模式 3：動物夥伴翻牌卡 (10 題不重複：階段一前 5 題，階段二後 5 題)
+     */
+    const MemoryMode = (function() {
+      let level = 1;
+      let stage = 1;
+      let cards = [];
+      let flippedCards = [];
+      let stageMatched = 0;
+      let totalMatched = 0;
+      let flips = 0;
+      let isBusy = false;
+
+      function start(lvl) {
+        level = lvl;
+        stage = 1;
+        totalMatched = 0;
+        flips = 0;
+        document.getElementById('memoryLevelTag').textContent = `第 ${level} 關`;
+        setupStage();
+      }
+
+      function updateUI() {
+        document.getElementById('memoryRoundText').textContent = stage === 1 ? '第 1 階段 (前 5 題)' : '第 2 階段 (後 5 題)';
+        document.getElementById('memoryMatched').textContent = `${totalMatched} / 10`;
+        document.getElementById('memoryFlips').textContent = flips;
+      }
+
+      function setFeedback(msg, isCorrect = null) {
+        const el = document.getElementById('memoryFeedback');
+        if (isCorrect === true) {
+          el.innerHTML = `<span class="bg-emerald-100 text-emerald-800 px-3 py-0.5 rounded-full border border-emerald-300 answer-feedback-pop">${msg}</span>`;
+        } else if (isCorrect === false) {
+          el.innerHTML = `<span class="bg-rose-100 text-rose-700 px-3 py-0.5 rounded-full border border-rose-300 answer-feedback-pop">${msg}</span>`;
+        } else {
+          el.innerHTML = `<span>${msg}</span>`;
+        }
+      }
+
+      function setupStage() {
+        stageMatched = 0;
+        flippedCards = [];
+        isBusy = false;
+        updateUI();
+        setFeedback('請翻開兩張卡片，將「算式」和「答案」配對起來！🐱');
+
+        const allQuestions = GameApp.getLevelQuestions();
+        const startIndex = stage === 1 ? 0 : 5;
+        const pairs = allQuestions.slice(startIndex, startIndex + 5);
+
+        cards = [];
+        pairs.forEach((p, idx) => {
+          cards.push({ id: idx, type: 'eq', text: `${p.a} ${p.op} ${p.b}`, pairId: idx, problem: p });
+          cards.push({ id: idx, type: 'ans', text: `${p.ans}`, pairId: idx, problem: p });
+        });
+        cards.sort(() => Math.random() - 0.5);
+
+        const grid = document.getElementById('memoryGrid');
+        grid.innerHTML = '';
+
+        cards.forEach((card, index) => {
+          const cardEl = document.createElement('div');
+          cardEl.className = 'perspective-1000 h-24 sm:h-28 cursor-pointer select-none';
+          cardEl.innerHTML = `
+            <div id="memCardInner-${index}" class="w-full h-full relative transition-transform duration-500 transform-style-3d rounded-2xl shadow-md border-3 border-purple-300">
+              <div class="absolute inset-0 bg-gradient-to-br from-purple-400 to-indigo-500 rounded-2xl flex items-center justify-center text-3xl text-white backface-hidden font-black">
+                🐱
+              </div>
+              <div class="absolute inset-0 bg-amber-300 border-2 border-white rounded-2xl flex items-center justify-center text-lg sm:text-2xl font-comic font-black text-purple-950 rotate-y-180 backface-hidden shadow-inner">
+                ${card.text}
+              </div>
+            </div>
+          `;
+          cardEl.onclick = () => flipCard(index);
+          grid.appendChild(cardEl);
+        });
+      }
+
+      function flipCard(index) {
+        if (isBusy) return;
+        const inner = document.getElementById(`memCardInner-${index}`);
+        if (inner.classList.contains('rotate-y-180') || flippedCards.some(f => f.index === index)) return;
+
+        SoundEngine.playTone(450, 'sine', 0.08);
+        inner.classList.add('rotate-y-180');
+        flippedCards.push({ index, card: cards[index], inner });
+
+        if (flippedCards.length === 2) {
+          flips++;
+          updateUI();
+          checkMatch();
+        }
+      }
+
+      function checkMatch() {
+        isBusy = true;
+        const [c1, c2] = flippedCards;
+
+        if (c1.card.pairId === c2.card.pairId && c1.card.type !== c2.card.type) {
+          SoundEngine.playCorrect();
+          stageMatched++;
+          totalMatched++;
+          const p = c1.card.problem;
+          setFeedback(`🎉 配對成功！${p.a} ${p.op} ${p.b} = ${p.ans}！`, true);
+
+          setTimeout(() => {
+            c1.inner.classList.add('ring-4', 'ring-emerald-400', 'bg-emerald-300');
+            c2.inner.classList.add('ring-4', 'ring-emerald-400', 'bg-emerald-300');
+            flippedCards = [];
+            isBusy = false;
+            updateUI();
+
+            if (stageMatched === 5) {
+              if (stage === 1) {
+                stage = 2;
+                setTimeout(() => {
+                  SoundEngine.playVictory();
+                  setupStage();
+                }, 700);
+              } else {
+                const score = Math.max(40, 150 - (flips - 10) * 4);
+                const stars = flips <= 16 ? 3 : (flips <= 22 ? 2 : 1);
+                GameApp.showLevelClear({
+                  score,
+                  statVal: `${flips} 步完成`,
+                  stars,
+                  icon: '🃏',
+                  desc: `好棒的記憶力！10 組算式卡全部成功配對！`
+                });
+              }
+            }
+          }, 600);
+        } else {
+          GameApp.recordMistake(c1.card.problem, `${c1.card.text} 配 ${c2.card.text}`);
+          SoundEngine.playWrong();
+          const p = c1.card.problem;
+          setFeedback(`❌ 沒配成對！提示：${p.a} ${p.op} ${p.b} 的正確答案是 ${p.ans} 喔！`, false);
+
+          setTimeout(() => {
+            c1.inner.classList.remove('rotate-y-180');
+            c2.inner.classList.remove('rotate-y-180');
+            flippedCards = [];
+            isBusy = false;
+          }, 1400);
+        }
+      }
+
+      return { start };
+    })();
+
+    /**
+     * 模式 4：糖果填空神射手 (每關 10 題不重複)
+     */
+    const MissingMode = (function() {
+      let level = 1;
+      let currentRound = 1;
+      let score = 0;
+      let correctAnswers = 0;
+      let currentData = null;
+      let isBusy = false;
+
+      function start(lvl) {
+        level = lvl;
+        currentRound = 1;
+        score = 0;
+        correctAnswers = 0;
+        isBusy = false;
+        document.getElementById('missingLevelTag').textContent = `第 ${level} 關`;
+        document.getElementById('missingScopeDesc').textContent = `${LEVEL_CONFIGS[level-1].desc} (填空)`;
+        updateUI();
+        nextRound();
+      }
+
+      function updateUI() {
+        document.getElementById('missingProgress').textContent = `第 ${currentRound} / 10 題`;
+        document.getElementById('missingScore').textContent = `🍭 ${score}`;
+      }
+
+      function nextRound() {
+        isBusy = false;
+        const p = GameApp.getQuestionByIndex(currentRound - 1);
+        const hideFirst = Math.random() > 0.5;
+        const missingValue = hideFirst ? p.a : p.b;
+
+        currentData = { p, hideFirst, answer: missingValue };
+
+        const fb = document.getElementById('missingFeedback');
+        fb.innerHTML = '<p class="text-xs text-pink-500 font-bold">點擊下方棒棒糖，補上正確的數字！</p>';
+
+        const formulaEl = document.getElementById('missingFormula');
+        if (hideFirst) {
+          formulaEl.innerHTML = `
+            <span id="missingBoxTarget" class="w-14 h-14 rounded-2xl bg-amber-400 text-white flex items-center justify-center font-comic font-black shadow-inner border-2 border-white anim-pop">?</span>
+            <span>${p.op}</span>
+            <span>${p.b}</span>
+            <span>=</span>
+            <span class="text-pink-600 font-extrabold">${p.ans}</span>
+          `;
+        } else {
+          formulaEl.innerHTML = `
+            <span>${p.a}</span>
+            <span>${p.op}</span>
+            <span id="missingBoxTarget" class="w-14 h-14 rounded-2xl bg-amber-400 text-white flex items-center justify-center font-comic font-black shadow-inner border-2 border-white anim-pop">?</span>
+            <span>=</span>
+            <span class="text-pink-600 font-extrabold">${p.ans}</span>
+          `;
+        }
+
+        const opts = QuestionFactory.generateOptions(missingValue);
+        const container = document.getElementById('missingOptions');
+        container.innerHTML = '';
+
+        opts.forEach(val => {
+          const btn = document.createElement('button');
+          btn.dataset.val = val;
+          btn.className = 'missing-opt-btn py-4 rounded-3xl bg-white border-3 border-pink-400 text-pink-700 font-comic font-black text-2xl shadow-md candy-btn flex items-center justify-center gap-1.5 transition-all';
+          btn.innerHTML = `<span>🍭</span><span>${val}</span>`;
+          btn.onclick = () => selectOption(val, btn);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(val, btn) {
+        if (isBusy) return;
+        isBusy = true;
+        const fb = document.getElementById('missingFeedback');
+        const boxTarget = document.getElementById('missingBoxTarget');
+        const allBtns = document.querySelectorAll('.missing-opt-btn');
+
+        if (val === currentData.answer) {
+          score += 10;
+          correctAnswers++;
+          SoundEngine.playCorrect();
+          btn.classList.add('bg-pink-500', 'text-white', 'scale-105');
+          boxTarget.textContent = currentData.answer;
+          boxTarget.classList.remove('bg-amber-400');
+          boxTarget.classList.add('bg-emerald-500', 'pulse-correct-glow');
+
+          fb.innerHTML = `<span class="text-emerald-700 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-2xl answer-feedback-pop">🎉 太厲害了！空格填入 ${currentData.answer} 剛好正確！</span>`;
+
+          setTimeout(advance, 900);
+        } else {
+          GameApp.recordMistake(currentData.p, val);
+          SoundEngine.playWrong();
+          btn.classList.add('bg-rose-500', 'text-white', 'anim-shake');
+
+          // 將答案直接填入空格並亮起提示，讓小朋友直觀看懂
+          boxTarget.textContent = currentData.answer;
+          boxTarget.classList.remove('bg-amber-400');
+          boxTarget.classList.add('bg-amber-500', 'pulse-correct-glow');
+
+          allBtns.forEach(b => {
+            if (parseInt(b.dataset.val, 10) === currentData.answer) {
+              b.classList.remove('bg-white', 'text-pink-700');
+              b.classList.add('bg-amber-400', 'text-amber-950', 'pulse-correct-glow', 'scale-105');
+            }
+          });
+
+          fb.innerHTML = `<span class="text-rose-600 bg-rose-100 border-2 border-rose-300 px-3 py-1 rounded-2xl answer-feedback-pop">❌ 答錯囉！空格的正確答案是 <span class="text-emerald-700 text-xl underline font-black ml-1 mr-1">${currentData.answer}</span> 喔！</span>`;
+
+          setTimeout(advance, 1800);
+        }
+      }
+
+      function advance() {
+        if (currentRound < GameApp.QUESTIONS_PER_LEVEL) {
+          currentRound++;
+          updateUI();
+          nextRound();
+        } else {
+          const stars = correctAnswers >= 9 ? 3 : (correctAnswers >= 7 ? 2 : 1);
+          GameApp.showLevelClear({
+            score,
+            statVal: `${correctAnswers} / 10 題`,
+            stars,
+            icon: '🎯',
+            desc: `神準神射手！10 道神秘填空全部順利命中！`
+          });
+        }
+      }
+
+      return { start };
+    })();
+
+    /**
+     * 模式 5：餵飽貪吃小恐龍 (每關 10 題不重複)
+     */
+    const DinoMode = (function() {
+      let level = 1;
+      let questionIndex = 1;
+      let dinoHunger = 0;
+      let hearts = 3;
+      let currentProblem = null;
+      let score = 0;
+      let isBusy = false;
+
+      function start(lvl) {
+        level = lvl;
+        questionIndex = 1;
+        score = 0;
+        hearts = 3;
+        dinoHunger = 0;
+        isBusy = false;
+
+        document.getElementById('dinoLevelTag').textContent = `第 ${level} 關`;
+        document.getElementById('dinoAvatar').textContent = '🦖';
+        document.getElementById('dinoMood').textContent = '肚子好餓喔...';
+
+        updateUI();
+        nextQuestion();
+      }
+
+      function updateUI() {
+        document.getElementById('dinoHungerText').textContent = `飽食度: ${dinoHunger} / 10 餐`;
+        document.getElementById('dinoHpBar').style.width = `${(dinoHunger / 10) * 100}%`;
+
+        let heartStr = '';
+        for (let i = 0; i < hearts; i++) heartStr += '❤️';
+        document.getElementById('dinoHearts').textContent = heartStr || '💔';
+      }
+
+      function nextQuestion() {
+        if (questionIndex > GameApp.QUESTIONS_PER_LEVEL) return;
+
+        isBusy = false;
+        currentProblem = GameApp.getQuestionByIndex(questionIndex - 1);
+        document.getElementById('dinoQuestion').textContent = `${currentProblem.a} ${currentProblem.op} ${currentProblem.b} = ?`;
+
+        const fb = document.getElementById('dinoFeedback');
+        fb.innerHTML = '<span class="text-xs text-amber-800">選對正確美味點心餵飽小恐龍！</span>';
+
+        const options = QuestionFactory.generateOptions(currentProblem.ans);
+        const container = document.getElementById('dinoOptions');
+        container.innerHTML = '';
+
+        options.forEach(ans => {
+          const btn = document.createElement('button');
+          btn.dataset.ans = ans;
+          btn.className = 'dino-opt-btn py-3.5 rounded-3xl bg-amber-50 border-3 border-orange-400 text-orange-900 font-comic font-black text-2xl shadow candy-btn flex items-center justify-center gap-1.5 transition-all';
+          btn.innerHTML = `<span>🍗</span><span>${ans}</span>`;
+          btn.onclick = () => feedDino(ans, btn);
+          container.appendChild(btn);
+        });
+      }
+
+      function feedDino(chosen, btn) {
+        if (isBusy) return;
+        isBusy = true;
+        const fx = document.getElementById('dinoFx');
+        const dinoAvatar = document.getElementById('dinoAvatar');
+        const fb = document.getElementById('dinoFeedback');
+        const allBtns = document.querySelectorAll('.dino-opt-btn');
+
+        if (chosen === currentProblem.ans) {
+          score += 15;
+          dinoHunger++;
+          SoundEngine.playCorrect();
+          SoundEngine.playNom();
+
+          btn.classList.add('bg-emerald-500', 'text-white', 'scale-105');
+          dinoAvatar.classList.add('anim-bounce');
+          fx.textContent = '🍖 大口吃飽飽！+1';
+          fx.style.opacity = '1';
+          setTimeout(() => fx.style.opacity = '0', 450);
+
+          fb.innerHTML = `<span class="text-emerald-700 bg-emerald-100 border border-emerald-300 px-3 py-0.5 rounded-xl answer-feedback-pop">🎉 答對了！${currentProblem.a} ${currentProblem.op} ${currentProblem.b} = ${currentProblem.ans}，小恐龍好開心！</span>`;
+
+          if (dinoHunger >= 7) {
+            document.getElementById('dinoMood').textContent = '好飽好開心！🥳';
+          }
+
+          questionIndex++;
+          updateUI();
+
+          if (dinoHunger >= 10 || questionIndex > GameApp.QUESTIONS_PER_LEVEL) {
+            setTimeout(() => {
+              const stars = hearts === 3 ? 3 : (hearts >= 2 ? 2 : 1);
+              GameApp.showLevelClear({
+                score,
+                statVal: `${dinoHunger} 餐全餵飽`,
+                stars,
+                icon: '🦖',
+                desc: `小恐龍吃得飽飽的，開心地跳起恐龍舞過關！`
+              });
+            }, 600);
+            return;
+          }
+
+          setTimeout(nextQuestion, 900);
+        } else {
+          hearts--;
+          GameApp.recordMistake(currentProblem, chosen);
+          SoundEngine.playWrong();
+
+          btn.classList.add('bg-rose-500', 'text-white', 'anim-shake');
+          allBtns.forEach(b => {
+            if (parseInt(b.dataset.ans, 10) === currentProblem.ans) {
+              b.classList.remove('bg-amber-50', 'text-orange-900');
+              b.classList.add('bg-amber-400', 'text-amber-950', 'pulse-correct-glow', 'scale-105');
+            }
+          });
+
+          fx.textContent = '😖 味道怪怪的！';
+          fx.style.opacity = '1';
+          dinoAvatar.classList.add('anim-shake');
+          setTimeout(() => {
+            fx.style.opacity = '0';
+            dinoAvatar.classList.remove('anim-shake');
+          }, 500);
+
+          fb.innerHTML = `<span class="text-rose-600 bg-rose-100 border-2 border-rose-300 px-3 py-0.5 rounded-xl answer-feedback-pop">❌ 答錯了！正確答案是 <span class="text-emerald-700 text-lg underline font-black ml-1 mr-1">${currentProblem.ans}</span> 喔！</span>`;
+
+          questionIndex++;
+          updateUI();
+
+          if (hearts <= 0) {
+            setTimeout(() => {
+              GameApp.showLevelClear({
+                score,
+                statVal: `${dinoHunger} / 10 題`,
+                stars: 1,
+                icon: '🥺',
+                desc: '體力耗盡！查看錯題複習本，整理好再來餵恐龍！'
+              });
+            }, 1600);
+            return;
+          }
+
+          setTimeout(nextQuestion, 1800);
+        }
+      }
+
+      return { start };
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      GameApp.updateHomeBadges();
+
+      // 自動產生可愛背景懸浮小泡泡
+      for (let i = 0; i < 12; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'floating-bubble';
+        const size = Math.random() * 30 + 15;
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${Math.random() * 100}vw`;
+        bubble.style.animationDuration = `${Math.random() * 6 + 6}s`;
+        bubble.style.animationDelay = `${Math.random() * 5}s`;
+        document.body.appendChild(bubble);
+      }
+    });
+  </script>
+</body>
+</html>
